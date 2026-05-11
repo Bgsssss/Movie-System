@@ -25,7 +25,7 @@ public class BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
-    private String id;
+    private Long id;
 
     @CreatedDate
     @Column(name = "CREATED_DATE", updatable = false, nullable = false)
