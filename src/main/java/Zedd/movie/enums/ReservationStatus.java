@@ -2,6 +2,8 @@ package Zedd.movie.enums;
 
 public enum ReservationStatus {
 
-  BOOKED,
-  CANCELED
+  PENDING,
+  CONFIRMED,
+  CANCELLED,
+  EXPIRED
 }

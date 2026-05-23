@@ -1,32 +1,44 @@
 package Zedd.movie.models.seat;
 
-import Zedd.movie.enums.SeatStatus;
-import Zedd.movie.models.show.Show;
+import Zedd.movie.enums.SeatType;
+import Zedd.movie.models.theater.Theater;
 import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import java.math.BigDecimal;
 
 @Entity
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-@Table(name = "seats")
-@EntityListeners(AuditingEntityListener.class)
+@Table(
+    name = "seats",
+    uniqueConstraints = @UniqueConstraint(
+        columnNames = {"theater_id", "row_label", "column_number"}
+    )
+)
 public class Seat {
 
-  @Enumerated(value = EnumType.STRING)
-  private SeatStatus status;
+  @Id
+  @GeneratedValue(strategy = GenerationType.SEQUENCE)
+  private Long id;
 
-  private double price;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "theater_id", nullable = false)
+  private Theater theater;
 
-  private int number;
+  @Column(name = "row_label", nullable = false)
+  private String rowLabel;      // "E"  → dari tiket: Row E
 
-  private String area;
+  @Column(name = "column_number", nullable = false)
+  private Integer columnNumber; // 18   → dari tiket: Seat 18
 
-  // ADD THIS RELATIONSHIP
-  @ManyToOne
-  @JoinColumn(name = "show_id")
-  private Show show;
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false)
+  private SeatType seatType;    // REGULAR, VIP, COUPLE
+
+  @Column(nullable = false)
+  private BigDecimal priceModifier; // REGULAR=1.0, VIP=1.5
+
 }

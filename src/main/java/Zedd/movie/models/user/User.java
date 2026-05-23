@@ -12,6 +12,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.util.ObjectUtils;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -39,6 +40,9 @@ public class User implements UserDetails {
   @Column(name = "first_name", nullable = false)
   private String lastName;
 
+  @Column(name = "date_of_birth")
+  private LocalDate dateOfBirth;
+
   @Column(nullable = false)
   private String password;
 
@@ -54,6 +58,7 @@ public class User implements UserDetails {
   private LocalDateTime lastModifiedDate;
 
   @Enumerated(value = EnumType.STRING)
+  @Column(nullable = false)
   private Role role;
 
   @Override

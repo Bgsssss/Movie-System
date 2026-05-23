@@ -3,16 +3,15 @@ package Zedd.movie.models.movie;
 
 import Zedd.movie.common.BaseEntity;
 import Zedd.movie.enums.MovieGenre;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Table;
+import Zedd.movie.models.showtimes.Showtime;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -25,18 +24,29 @@ import java.util.List;
 @Table(name = "movies")
 public class Movie extends BaseEntity {
 
-  private String name;
+  @Column(nullable = false)
+  private String title;
 
+  @Column(columnDefinition = "TEXT")
   private String description;
+
+  private String posterUrl;
+
+  @Column(nullable = false)
+  private Integer durationMinutes;
+
+  @Column(nullable = false)
+  private String language;
+
+  private BigDecimal rating; // 0.0 - 10.0
+
+  @Column(nullable = false)
+  private Boolean isActive = true;
 
   @Enumerated(EnumType.STRING)
   private List<MovieGenre> genres;
 
-  private Integer movieLength;
-
-  private String movieLanguage;
-
-  private LocalDate releaseDate;
-
+  @OneToMany(mappedBy = "movie", fetch = FetchType.LAZY)
+  private List<Showtime> showtimes;
 
 }
