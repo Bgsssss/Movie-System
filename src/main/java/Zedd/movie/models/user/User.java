@@ -37,11 +37,29 @@ public class User implements UserDetails {
   @Column(name = "first_name", nullable = false)
   private String firstName;
 
-  @Column(name = "first_name", nullable = false)
+  @Column(name = "last_name", nullable = false)
   private String lastName;
+
+  @Column(name = "PHONE_NUMBER", nullable = false, unique = true)
+  private String phoneNumber;
 
   @Column(name = "date_of_birth")
   private LocalDate dateOfBirth;
+
+  @Column(name = "IS_ENABLED")
+  private boolean enabled;
+
+  @Column(name = "IS_ACCOUNT_LOCKED")
+  private boolean locked;
+
+  @Column(name = "IS_CREDENTIAL_EXPIRED")
+  private boolean credentialsExpired;
+
+  @Column(name = "IS_EMAIL_VERIFIED")
+  private boolean emailVerified;
+
+  @Column(name = "IS_PHONE_VERIFIED")
+  private boolean phoneVerified;
 
   @Column(nullable = false)
   private String password;
@@ -70,6 +88,11 @@ public class User implements UserDetails {
   }
 
   @Override
+  public boolean isEnabled() {
+    return this.enabled;
+  }
+
+  @Override
   public @Nullable String getPassword() {
     return this.password;
   }
@@ -77,5 +100,20 @@ public class User implements UserDetails {
   @Override
   public String getUsername() {
     return this.email;
+  }
+
+  @Override
+  public boolean isAccountNonExpired() {
+    return true;
+  }
+
+  @Override
+  public boolean isAccountNonLocked() {
+    return !this.locked;
+  }
+
+  @Override
+  public boolean isCredentialsNonExpired() {
+    return !this.credentialsExpired;
   }
 }
