@@ -20,6 +20,7 @@ public class UserServiceImpl implements UserService {
   private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
   private final UserMapper userMapper;
+
   @Override
   public void updateProfileInfo(ProfileUpdateRequest request, String userId) {
 
@@ -46,7 +47,8 @@ public class UserServiceImpl implements UserService {
   }
 
   @Override
-  public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-    return null;
+  public UserDetails loadUserByUsername(final String userEmail) throws UsernameNotFoundException {
+    return this.userRepository.findByEmailIgnoreCase(userEmail)
+        .orElseThrow(() -> new UsernameNotFoundException("User not found with userEmail : " + userEmail));
   }
 }

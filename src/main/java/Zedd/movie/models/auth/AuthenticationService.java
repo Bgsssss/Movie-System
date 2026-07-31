@@ -1,9 +1,10 @@
 package Zedd.movie.models.auth;
 
-import com.zedd.app.auth.request.AuthenticationRequest;
-import com.zedd.app.auth.request.RefreshRequest;
-import com.zedd.app.auth.request.RegistrationRequest;
-import com.zedd.app.auth.response.AuthenticationResponse;
+
+import Zedd.movie.models.auth.req.AuthenticationRequest;
+import Zedd.movie.models.auth.req.RefreshRequest;
+import Zedd.movie.models.auth.req.RegistrationRequest;
+import Zedd.movie.models.auth.res.AuthenticationResponse;
 
 public interface AuthenticationService {
 

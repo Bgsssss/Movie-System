@@ -31,9 +31,6 @@ public class User implements UserDetails {
   @GeneratedValue(strategy = GenerationType.SEQUENCE)
   private Long id;
 
-  @Column(nullable = false)
-  private String username;
-
   @Column(name = "first_name", nullable = false)
   private String firstName;
 
