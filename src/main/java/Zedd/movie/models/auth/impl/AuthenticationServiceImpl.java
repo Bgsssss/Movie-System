@@ -10,7 +10,6 @@ import Zedd.movie.models.user.User;
 import Zedd.movie.models.user.UserMapper;
 import Zedd.movie.models.user.UserRepository;
 import Zedd.movie.security.JwtService;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
