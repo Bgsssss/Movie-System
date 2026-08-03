@@ -45,7 +45,7 @@ public class AuthenticationController {
     @PostMapping("/refresh")
     public ResponseEntity<AuthenticationResponse> refresh(
             @RequestBody
-            final RefreshRequest req) {
-        return ResponseEntity.ok(this.service.refreshToken(req));
+            final RefreshRequest request) {
+        return ResponseEntity.ok(this.service.refreshToken(request));
     }
 }

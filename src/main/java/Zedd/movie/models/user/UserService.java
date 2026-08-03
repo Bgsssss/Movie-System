@@ -8,13 +8,13 @@ import org.springframework.stereotype.Service;
 @Service
 public interface UserService extends UserDetailsService {
 
-  void updateProfileInfo(ProfileUpdateRequest request, String userId);
+  void updateProfileInfo(ProfileUpdateRequest request, Long userId);
 
-  void changePassword(ChangePasswordRequest request, String userId);
+  void changePassword(ChangePasswordRequest request, Long userId);
 
-  void deactivateAccount(String userId);
+  void deactivateAccount(Long userId);
 
-  void reactivateAccount(String userId);
+  void reactivateAccount(Long userId);
 
-  void deleteAccount(String userId);
+  void deleteAccount(Long userId);
 }

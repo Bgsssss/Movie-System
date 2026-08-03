@@ -26,7 +26,7 @@ public class UserServiceImpl implements UserService {
   private final UserMapper userMapper;
 
   @Override
-  public void updateProfileInfo(ProfileUpdateRequest request, String userId) {
+  public void updateProfileInfo(ProfileUpdateRequest request, Long userId) {
     final User savedUser = this.userRepository.findById(userId)
         .orElseThrow(() -> new BusinessException(USER_NOT_FOUND, userId));
 
@@ -35,7 +35,7 @@ public class UserServiceImpl implements UserService {
   }
 
   @Override
-  public void changePassword(ChangePasswordRequest request, String userId) {
+  public void changePassword(ChangePasswordRequest request, Long userId) {
     if (!request.getNewPassword().equals(request.getConfirmNewPassword())){
       throw new BusinessException(CHANGE_PASSWORD_MISMATCH);
     }
@@ -54,7 +54,7 @@ public class UserServiceImpl implements UserService {
   }
 
   @Override
-  public void deactivateAccount(String userId) {
+  public void deactivateAccount(Long userId) {
     final User user = this.userRepository.findById(userId)
         .orElseThrow(() -> new BusinessException(USER_NOT_FOUND));
 
@@ -67,7 +67,7 @@ public class UserServiceImpl implements UserService {
   }
 
   @Override
-  public void reactivateAccount(String userId) {
+  public void reactivateAccount(Long userId) {
     final User user = this.userRepository.findById(userId)
         .orElseThrow(() -> new BusinessException(USER_NOT_FOUND));
 
@@ -80,7 +80,7 @@ public class UserServiceImpl implements UserService {
   }
 
   @Override
-  public void deleteAccount(String userId) {
+  public void deleteAccount(Long userId) {
 
   }
 

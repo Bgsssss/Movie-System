@@ -1,12 +1,12 @@
 services:
   postgres:
-    container_name: spring_sec-asymmetric
+    container_name: movie-system
     image: postgres:17.5
     environment:
       POSTGRES_USER: username
       POSTGRES_PASSWORD: password
       PGDATA: /data/postgres
-      POSTGRES_DB: spring_app_db
+      POSTGRES_DB: movie_app
     volumes:
       - postgres:/data/postgres
     ports:

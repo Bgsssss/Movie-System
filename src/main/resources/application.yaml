@@ -1,6 +1,6 @@
 spring:
   application:
-    name: spring-security-asymmetric-encryption
+    name: movie-reservation-sytem
   config:
     import: optional:file:.env[.properties]
   datasource:
