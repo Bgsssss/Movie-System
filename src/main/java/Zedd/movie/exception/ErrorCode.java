@@ -32,6 +32,7 @@ public enum ErrorCode {
       HttpStatus.INTERNAL_SERVER_ERROR),
   USERNAME_NOT_FOUND("USERNAME_NOT_FOUND", "Cannot find user with the provided username", NOT_FOUND),
   CATEGORY_ALREADY_EXISTS_FOR_USER("CATEGORY_ALREADY_EXISTS_FOR_USER", "Category already exists for this user", CONFLICT),
+  MOVIE_NOT_FOUND("MOVIE_NOT_FOUND", "Cannot find movies with this title", NOT_FOUND),
   ;
 
   private final String code;
