@@ -1,5 +1,6 @@
 package Zedd.movie.models.user;
 
+import Zedd.movie.enums.Role;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -13,4 +14,6 @@ public interface UserRepository extends JpaRepository<User, String> {
   Optional<User> findByEmailIgnoreCase(String email);
 
   boolean existsByPhoneNumber(String phoneNumber);
+
+  boolean existsByRole(Role role);
 }
