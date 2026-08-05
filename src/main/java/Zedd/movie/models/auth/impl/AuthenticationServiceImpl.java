@@ -1,5 +1,6 @@
 package Zedd.movie.models.auth.impl;
 
+import Zedd.movie.enums.Role;
 import Zedd.movie.exception.BusinessException;
 import Zedd.movie.models.auth.AuthenticationService;
 import Zedd.movie.models.auth.req.AuthenticationRequest;
@@ -27,71 +28,87 @@ import static Zedd.movie.exception.ErrorCode.*;
 @Slf4j
 public class AuthenticationServiceImpl implements AuthenticationService {
 
-    private final AuthenticationManager authenticationManager;
-    private final JwtService jwtService;
-    private final UserRepository userRepository;
-    private final UserMapper userMapper;
+  private final AuthenticationManager authenticationManager;
+  private final JwtService jwtService;
+  private final UserRepository userRepository;
+  private final UserMapper userMapper;
 
 
-    @Override
-    public AuthenticationResponse login(AuthenticationRequest request) {
-        final Authentication auth = this.authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        request.getEmail(),
-                        request.getPassword()
-                )
-        );
-        final User user = (User) auth.getPrincipal();
-        final String token = this.jwtService.generateAccessToken(user.getUsername());
-        final String refreshToken = this.jwtService.generateRefreshToken(user.getUsername());
-        final String tokenType = "Bearer";
-        return AuthenticationResponse.builder()
-                .accessToken(token)
-                .refreshToken(refreshToken)
-                .tokenType(tokenType)
-                .build();
+  @Override
+  public AuthenticationResponse login(AuthenticationRequest request) {
+    final Authentication auth = this.authenticationManager.authenticate(
+        new UsernamePasswordAuthenticationToken(
+            request.getEmail(),
+            request.getPassword()
+        )
+    );
+    final User user = (User) auth.getPrincipal();
+    final String token = this.jwtService.generateAccessToken(user.getUsername());
+    final String refreshToken = this.jwtService.generateRefreshToken(user.getUsername());
+    final String tokenType = "Bearer";
+    return AuthenticationResponse.builder()
+        .accessToken(token)
+        .refreshToken(refreshToken)
+        .tokenType(tokenType)
+        .build();
+  }
+
+  @Override
+  @Transactional
+  public void register(RegistrationRequest request) {
+    checkUserEmail(request.getEmail());
+    checkUserPhoneNumber(request.getPhoneNumber());
+    checkPasswords(request.getPassword(), request.getConfirmPassword());
+
+    User user = userMapper.toUser(request);
+    userRepository.save(user);
+  }
+
+  @Override
+  @Transactional
+  public void registerWithRole(RegistrationRequest request, Role role) {
+    User user = validateAndBuildUser(request);
+    user.setRole(role);
+    userRepository.save(user);
+  }
+
+  @Override
+  public AuthenticationResponse refreshToken(RefreshRequest req) {
+    final String newAccessToken = this.jwtService.refreshAccessToken(req.getRefreshToken());
+    final String tokenType = "Bearer";
+    return AuthenticationResponse.builder()
+        .accessToken(newAccessToken)
+        .refreshToken(req.getRefreshToken())
+        .tokenType(tokenType)
+        .build();
+  }
+
+  private User validateAndBuildUser(RegistrationRequest request) {
+    checkUserEmail(request.getEmail());
+    checkUserPhoneNumber(request.getPhoneNumber());
+    checkPasswords(request.getPassword(), request.getConfirmPassword());
+    return userMapper.toUser(request);
+  }
+
+
+  private void checkUserEmail(final String email) {
+    final boolean emailExists = this.userRepository.existsByEmailIgnoreCase(email);
+    if (emailExists) {
+      throw new BusinessException(EMAIL_ALREADY_EXISTS);
     }
+  }
 
-    @Override
-    @Transactional
-    public void register(RegistrationRequest request) {
-        checkUserEmail(request.getEmail());
-        checkUserPhoneNumber(request.getPhoneNumber());
-        checkPasswords(request.getPassword(), request.getConfirmPassword());
-
-        User user = userMapper.toUser(request);
-        userRepository.save(user);
+  private void checkPasswords(final String password,
+                              final String confirmPassword) {
+    if (password == null || !password.equals(confirmPassword)) {
+      throw new BusinessException(PASSWORD_MISMATCH);
     }
+  }
 
-    @Override
-    public AuthenticationResponse refreshToken(RefreshRequest req) {
-        final String newAccessToken = this.jwtService.refreshAccessToken(req.getRefreshToken());
-        final String tokenType = "Bearer";
-        return AuthenticationResponse.builder()
-                .accessToken(newAccessToken)
-                .refreshToken(req.getRefreshToken())
-                .tokenType(tokenType)
-                .build();
+  private void checkUserPhoneNumber(final String phoneNumber) {
+    final boolean phoneNumberExists = this.userRepository.existsByPhoneNumber(phoneNumber);
+    if (phoneNumberExists) {
+      throw new BusinessException(PHONE_ALREADY_EXISTS);
     }
-
-    private void checkUserEmail(final String email) {
-        final boolean emailExists = this.userRepository.existsByEmailIgnoreCase(email);
-        if (emailExists) {
-            throw new BusinessException(EMAIL_ALREADY_EXISTS);
-        }
-    }
-
-    private void checkPasswords(final String password,
-                                final String confirmPassword) {
-        if (password == null || !password.equals(confirmPassword)) {
-            throw new BusinessException(PASSWORD_MISMATCH);
-        }
-    }
-
-    private void checkUserPhoneNumber(final String phoneNumber) {
-        final boolean phoneNumberExists = this.userRepository.existsByPhoneNumber(phoneNumber);
-        if (phoneNumberExists) {
-            throw new BusinessException(PHONE_ALREADY_EXISTS);
-        }
-    }
+  }
 }
