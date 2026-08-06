@@ -1,14 +1,10 @@
 package Zedd.movie.models.movie;
 
-import Zedd.movie.enums.MovieGenre;
 import Zedd.movie.models.movie.req.CreateMovieRequest;
 import Zedd.movie.models.movie.req.SearchMovieRequest;
 import Zedd.movie.models.movie.req.UpdateMovieRequest;
 import Zedd.movie.models.movie.res.MovieResponse;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.transaction.annotation.Transactional;
-
 public interface MovieService {
   MovieResponse createMovie(CreateMovieRequest request);
 

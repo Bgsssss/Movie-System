@@ -1,6 +1,5 @@
 package Zedd.movie.models.movie.impl;
 
-import Zedd.movie.enums.MovieGenre;
 import Zedd.movie.exception.BusinessException;
 import Zedd.movie.exception.ErrorCode;
 import Zedd.movie.models.movie.*;
