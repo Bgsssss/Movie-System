@@ -18,20 +18,16 @@ public class UpdateMovieRequest {
   @JsonIgnore
   private Long id;
 
-  @NotBlank(message = "Title is required")
   @Size(max = 255, message = "Title must not exceed 255 characters")
   private String title;
 
   private String description;
 
-  @NotNull(message = "Duration is required")
   @Positive(message = "Duration must be greater than 0")
   private Integer durationMinutes;
 
-  @NotEmpty(message = "At least one genre is required")
   private List<MovieGenre> genres;
 
-  @NotBlank(message = "Language is required")
   private String language;
 
   private String posterUrl;

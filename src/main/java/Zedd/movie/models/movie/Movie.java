@@ -2,7 +2,6 @@ package Zedd.movie.models.movie;
 
 
 import Zedd.movie.common.BaseEntity;
-import Zedd.movie.enums.MovieGenre;
 import Zedd.movie.models.showtimes.Showtime;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -14,7 +13,6 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 
 @Entity

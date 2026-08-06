@@ -5,12 +5,15 @@ import Zedd.movie.exception.BusinessException;
 import Zedd.movie.exception.ErrorCode;
 import Zedd.movie.models.movie.*;
 import Zedd.movie.models.movie.req.CreateMovieRequest;
+import Zedd.movie.models.movie.req.SearchMovieRequest;
 import Zedd.movie.models.movie.req.UpdateMovieRequest;
 import Zedd.movie.models.movie.res.MovieResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -60,19 +63,33 @@ public class MovieServiceImpl implements MovieService {
 
   @Override
   @Transactional(readOnly = true)
-  public Page<MovieResponse> searchMovies(
-      String title,
-      MovieGenre genre,
-      String language,
-      Boolean isActive,
-      Pageable pageable
-  ) {
+  public Page<MovieResponse> searchMovies(SearchMovieRequest request) {
 
-    return movieRepository.searchMovies(
-        title,
-        genre != null ? genre.name() : null,
-        language,
-        isActive,
+    request.setIsActive(true);
+
+    Pageable pageable = PageRequest.of(
+        request.getPage(),
+        request.getSize(),
+        Sort.by("title").ascending()
+    );
+
+    return movieRepository.findAll(
+        MovieSpecification.filterBy(request),
+        pageable
+    ).map(movieMapper::toMovieResponse);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public Page<MovieResponse> searchMoviesAdmin(SearchMovieRequest request) {
+    Pageable pageable = PageRequest.of(
+        request.getPage(),
+        request.getSize(),
+        Sort.by("title").ascending()
+    );
+
+    return movieRepository.findAll(
+        MovieSpecification.filterBy(request),
         pageable
     ).map(movieMapper::toMovieResponse);
   }

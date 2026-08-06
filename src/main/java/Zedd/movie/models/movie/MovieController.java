@@ -1,21 +1,23 @@
 package Zedd.movie.models.movie;
 
+import Zedd.movie.common.PagingResponse;
+import Zedd.movie.common.WebResponse;
 import Zedd.movie.enums.MovieGenre;
 import Zedd.movie.models.movie.req.CreateMovieRequest;
+import Zedd.movie.models.movie.req.SearchMovieRequest;
 import Zedd.movie.models.movie.req.UpdateMovieRequest;
 import Zedd.movie.models.movie.res.MovieResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/movies")
@@ -71,15 +73,37 @@ public class MovieController {
       path = "/admin",
       produces = MediaType.APPLICATION_JSON_VALUE
   )
-  public ResponseEntity<Page<MovieResponse>> searchMoviesAsAdmin(
+  public WebResponse<List<MovieResponse>> searchMoviesAdmin(
       @RequestParam(required = false) String title,
       @RequestParam(required = false) MovieGenre genre,
       @RequestParam(required = false) String language,
       @RequestParam(required = false) Boolean isActive,
-      @PageableDefault(size = 12, sort = "title") Pageable pageable
-  ){
-    Page<MovieResponse> responses = movieService.searchMovies(title, genre, language, isActive, pageable);
-    return ResponseEntity.ok(responses);
+      @RequestParam(defaultValue = "0") Integer page,
+      @RequestParam(defaultValue = "10") Integer size
+  ) {
+
+    SearchMovieRequest request = SearchMovieRequest.builder()
+        .title(title)
+        .genre(genre)
+        .language(language)
+        .isActive(isActive)
+        .page(page)
+        .size(size)
+        .build();
+
+    Page<MovieResponse> movies = movieService.searchMoviesAdmin(request);
+
+    return WebResponse.<List<MovieResponse>>builder()
+        .data(movies.getContent())
+        .paging(
+            PagingResponse.builder()
+                .currentPage(movies.getNumber())
+                .totalPage(movies.getTotalPages())
+                .size(movies.getSize())
+                .totalElements(movies.getTotalElements())
+                .build()
+        )
+        .build();
   }
 
   // Endpoint User
@@ -93,15 +117,35 @@ public class MovieController {
   }
 
   @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-  public ResponseEntity<Page<MovieResponse>> searchMovies(
+  public WebResponse<List<MovieResponse>> searchMovies(
       @RequestParam(required = false) String title,
       @RequestParam(required = false) MovieGenre genre,
       @RequestParam(required = false) String language,
-      @ParameterObject
-      @PageableDefault(size = 12, sort = "title") Pageable pageable
-  ){
-    Page<MovieResponse> responses = movieService.searchMovies(title, genre, language, true, pageable);
-    return ResponseEntity.ok(responses);
+      @RequestParam(defaultValue = "0") Integer page,
+      @RequestParam(defaultValue = "10") Integer size
+  ) {
+
+    SearchMovieRequest request = SearchMovieRequest.builder()
+        .title(title)
+        .genre(genre)
+        .language(language)
+        .page(page)
+        .size(size)
+        .build();
+
+    Page<MovieResponse> movies = movieService.searchMovies(request);
+
+    return WebResponse.<List<MovieResponse>>builder()
+        .data(movies.getContent())
+        .paging(
+            PagingResponse.builder()
+                .currentPage(movies.getNumber())
+                .totalPage(movies.getTotalPages())
+                .size(movies.getSize())
+                .totalElements(movies.getTotalElements())
+                .build()
+        )
+        .build();
   }
 
 }

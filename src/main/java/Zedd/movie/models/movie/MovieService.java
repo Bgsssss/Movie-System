@@ -2,6 +2,7 @@ package Zedd.movie.models.movie;
 
 import Zedd.movie.enums.MovieGenre;
 import Zedd.movie.models.movie.req.CreateMovieRequest;
+import Zedd.movie.models.movie.req.SearchMovieRequest;
 import Zedd.movie.models.movie.req.UpdateMovieRequest;
 import Zedd.movie.models.movie.res.MovieResponse;
 import org.springframework.data.domain.Page;
@@ -17,11 +18,8 @@ public interface MovieService {
 
   MovieResponse getMovieById(Long id);
 
-  Page<MovieResponse> searchMovies(String title,
-                                   MovieGenre genre,
-                                   String language,
-                                   Boolean isActive,
-                                   Pageable pageable
-  );
+  Page<MovieResponse> searchMovies(SearchMovieRequest request);
+
+  Page<MovieResponse> searchMoviesAdmin(SearchMovieRequest request);
 
 }

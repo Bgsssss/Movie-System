@@ -1,6 +1,6 @@
 package Zedd.movie.models.movie;
 
-import Zedd.movie.enums.MovieGenre;
+import Zedd.movie.models.movie.req.SearchMovieRequest;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
@@ -14,63 +14,55 @@ public class MovieSpecification {
   private MovieSpecification() {
   }
 
-  public static Specification<Movie> filterBy(
-      String title,
-      MovieGenre genre,
-      String language,
-      Boolean isActive
-  ) {
+  public static Specification<Movie> filterBy(SearchMovieRequest request) {
 
     return (root, query, cb) -> {
 
       List<Predicate> predicates = new ArrayList<>();
 
-      // Filter berdasarkan title
-      if (StringUtils.hasText(title)) {
+      if (StringUtils.hasText(request.getTitle())) {
         predicates.add(
             cb.like(
                 cb.lower(root.get("title")),
-                "%" + title.toLowerCase() + "%"
+                "%" + request.getTitle().toLowerCase() + "%"
             )
         );
       }
 
-      if (Objects.nonNull(genre)) {
+      if (Objects.nonNull(request.getGenre())) {
+
         predicates.add(
-            cb.isNotNull(
+            cb.greaterThan(
                 cb.function(
                     "array_position",
                     Integer.class,
                     root.get("genres"),
-                    cb.literal(genre.name())
-                )
+                    cb.literal(request.getGenre().name())
+                ),
+                0
             )
         );
       }
 
-      // Filter berdasarkan language
-      if (StringUtils.hasText(language)) {
+      if (StringUtils.hasText(request.getLanguage())) {
         predicates.add(
             cb.equal(
                 cb.lower(root.get("language")),
-                language.toLowerCase()
+                request.getLanguage().toLowerCase()
             )
         );
       }
 
-      // Filter berdasarkan status aktif
-      if (Objects.nonNull(isActive)) {
+      if (Objects.nonNull(request.getIsActive())) {
         predicates.add(
             cb.equal(
                 root.get("isActive"),
-                isActive
+                request.getIsActive()
             )
         );
       }
 
-      return cb.and(
-          predicates.toArray(new Predicate[0])
-      );
+      return cb.and(predicates.toArray(new Predicate[0]));
     };
   }
 }
