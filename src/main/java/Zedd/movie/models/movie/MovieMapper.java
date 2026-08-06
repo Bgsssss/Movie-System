@@ -1,11 +1,13 @@
 package Zedd.movie.models.movie;
 
+import Zedd.movie.enums.MovieGenre;
 import Zedd.movie.models.movie.req.CreateMovieRequest;
 import Zedd.movie.models.movie.req.UpdateMovieRequest;
 import Zedd.movie.models.movie.res.MovieResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.Objects;
 
 @Service
@@ -17,7 +19,11 @@ public class MovieMapper {
         .title(request.getTitle())
         .description(request.getDescription())
         .durationMinutes(request.getDurationMinutes())
-        .genres(request.getGenres())
+        .genres(request.getGenres()
+            .stream()
+            .map(Enum::name)
+            .toArray(String[]::new)
+        )
         .language(request.getLanguage())
         .posterUrl(request.getPosterUrl())
         .rating(request.getRating())
@@ -36,7 +42,11 @@ public class MovieMapper {
       movie.setDurationMinutes(request.getDurationMinutes());
     }
     if (Objects.nonNull(request.getGenres())) {
-      movie.setGenres(request.getGenres());
+      movie.setGenres(request.getGenres()
+          .stream()
+          .map(Enum::name)
+          .toArray(String[]::new)
+      );
     }
     if (Objects.nonNull(request.getLanguage())) {
       movie.setLanguage(request.getLanguage());
@@ -59,7 +69,10 @@ public class MovieMapper {
         .title(movie.getTitle())
         .description(movie.getDescription())
         .durationMinutes(movie.getDurationMinutes())
-        .genres(movie.getGenres())
+        .genres(Arrays.stream(movie.getGenres())
+            .map(MovieGenre::valueOf)
+            .toList()
+        )
         .isActive(movie.getIsActive())
         .language(movie.getLanguage())
         .posterUrl(movie.getPosterUrl())

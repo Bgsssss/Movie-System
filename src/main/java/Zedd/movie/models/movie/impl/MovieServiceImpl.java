@@ -60,13 +60,20 @@ public class MovieServiceImpl implements MovieService {
 
   @Override
   @Transactional(readOnly = true)
-  public Page<MovieResponse> searchMovies(String title,
-                                          MovieGenre genre,
-                                          String language,
-                                          Boolean isActive,
-                                          Pageable pageable) {
+  public Page<MovieResponse> searchMovies(
+      String title,
+      MovieGenre genre,
+      String language,
+      Boolean isActive,
+      Pageable pageable
+  ) {
 
-    return movieRepository.findAll(MovieSpecification.filterBy(title, genre, language, isActive), pageable)
-        .map(movieMapper::toMovieResponse);
+    return movieRepository.searchMovies(
+        title,
+        genre != null ? genre.name() : null,
+        language,
+        isActive,
+        pageable
+    ).map(movieMapper::toMovieResponse);
   }
 }

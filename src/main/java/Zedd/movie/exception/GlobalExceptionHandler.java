@@ -1,6 +1,7 @@
 package Zedd.movie.exception;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -44,6 +45,20 @@ public class GlobalExceptionHandler {
     body.put("errors", fieldErrors);
 
     return ResponseEntity.badRequest().body(body);
+  }
+
+  @ExceptionHandler(AuthorizationDeniedException.class)
+  public ResponseEntity<ErrorResponse> handleAuthorizationDenied(
+      AuthorizationDeniedException ex) {
+
+    log.warn("Authorization denied: {}", ex.getMessage());
+
+    return ResponseEntity
+        .status(HttpStatus.FORBIDDEN)
+        .body(ErrorResponse.of(
+            ErrorCode.FORBIDDEN,
+            "Access Denied"
+        ));
   }
 
   @ExceptionHandler(Exception.class)

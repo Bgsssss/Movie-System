@@ -7,6 +7,7 @@ import Zedd.movie.models.movie.res.MovieResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -96,6 +97,7 @@ public class MovieController {
       @RequestParam(required = false) String title,
       @RequestParam(required = false) MovieGenre genre,
       @RequestParam(required = false) String language,
+      @ParameterObject
       @PageableDefault(size = 12, sort = "title") Pageable pageable
   ){
     Page<MovieResponse> responses = movieService.searchMovies(title, genre, language, true, pageable);

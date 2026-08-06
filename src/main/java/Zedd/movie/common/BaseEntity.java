@@ -40,9 +40,9 @@ public class BaseEntity {
      */
     @CreatedBy
     @Column(name = "CREATED_BY", nullable = false, updatable = false)
-    private String createdBy;
+    private Long createdBy;
 
     @LastModifiedBy
     @Column(name = "LAST_MODIFIED_BY", insertable = false)
-    private String lastModifiedBy;
+    private Long lastModifiedBy;
 }

@@ -30,4 +30,4 @@ app:
     jwt:
       access-token-expiration: 86400000 #24 hours for local testing, I recomment 15 minutes for prod
       refresh-token-expiration: 604800000 # 7 days
-      disposable-email: 10minutemail,20minutemail,33mail,5ymail,anonbox,guerrillamail,mailinator,maildrop,mailnesia,moakt,my10minutemail,throwawaymail,trashmail,temp-mail,tempmail,truemail,yopmail
+    disposable-email: 10minutemail,20minutemail,33mail,5ymail,anonbox,guerrillamail,mailinator,maildrop,mailnesia,moakt,my10minutemail,throwawaymail,trashmail,temp-mail,tempmail,truemail,yopmail

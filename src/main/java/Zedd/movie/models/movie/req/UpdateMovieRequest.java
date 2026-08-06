@@ -16,7 +16,6 @@ import java.util.List;
 public class UpdateMovieRequest {
 
   @JsonIgnore
-  @NotBlank
   private Long id;
 
   @NotBlank(message = "Title is required")
