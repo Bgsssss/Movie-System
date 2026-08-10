@@ -11,7 +11,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,14 +33,15 @@ public class MovieController {
       produces = MediaType.APPLICATION_JSON_VALUE
   )
   @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
-  public ResponseEntity<MovieResponse> createMovie(
+  public WebResponse<MovieResponse> createMovie(
       @Valid
       @RequestBody
       CreateMovieRequest request) {
 
-    MovieResponse response = movieService.createMovie(request);
-    return ResponseEntity.status(HttpStatus.CREATED)
-        .body(response);
+    MovieResponse response = this.movieService.createMovie(request);
+    return WebResponse.<MovieResponse>builder()
+        .data(response)
+        .build();
   }
 
   @PatchMapping(
@@ -50,12 +50,15 @@ public class MovieController {
       produces = MediaType.APPLICATION_JSON_VALUE
   )
   @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
-  public ResponseEntity<MovieResponse> updateMovie(
+  public WebResponse<MovieResponse> updateMovie(
       @Valid
       @RequestBody UpdateMovieRequest request,
       @PathVariable("idMovie") Long idMovie) {
 
-    return ResponseEntity.ok(movieService.updateMovie(idMovie, request));
+    MovieResponse response = this.movieService.updateMovie(idMovie, request);
+    return WebResponse.<MovieResponse>builder()
+        .data(response)
+        .build();
   }
 
   @DeleteMapping(
@@ -63,9 +66,10 @@ public class MovieController {
       produces = MediaType.APPLICATION_JSON_VALUE
   )
   @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
-  public ResponseEntity<MovieResponse> deleteMovie(@PathVariable("idMovie") Long idMovie) {
+  public WebResponse<String> deleteMovie(@PathVariable("idMovie") Long idMovie) {
     movieService.deleteMovie(idMovie);
-    return ResponseEntity.noContent()
+    return WebResponse.<String>builder()
+        .data("Movie deleted successfully")
         .build();
   }
 
