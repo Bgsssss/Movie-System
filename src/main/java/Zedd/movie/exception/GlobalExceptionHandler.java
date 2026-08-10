@@ -1,6 +1,7 @@
 package Zedd.movie.exception;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -45,6 +46,18 @@ public class GlobalExceptionHandler {
     body.put("errors", fieldErrors);
 
     return ResponseEntity.badRequest().body(body);
+  }
+
+  @ExceptionHandler(BadCredentialsException.class)
+  public ResponseEntity<ErrorResponse> handleBadCredentials(
+      BadCredentialsException ex
+  ) {
+    return ResponseEntity
+        .status(HttpStatus.UNAUTHORIZED)
+        .body(ErrorResponse.of(
+            ErrorCode.BAD_CREDENTIALS,
+            "Invalid email or password"
+        ));
   }
 
   @ExceptionHandler(AuthorizationDeniedException.class)
