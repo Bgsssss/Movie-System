@@ -35,7 +35,10 @@ public enum ErrorCode {
   THEATER_NOT_FOUND("THEATER_NOT_FOUND", "Cannot find theater with this id {}", NOT_FOUND),
   FORBIDDEN("FORBIDDEN", "You do not have permission to access this resource", HttpStatus.FORBIDDEN),
   SEAT_NOT_FOUND("SEAT_NOT_FOUND", "Seat not found", NOT_FOUND),
-  SEAT_ALREADY_EXISTS("ERR_SEAT_EXIST","Seat already exists", CONFLICT)
+  SEAT_ALREADY_EXISTS("ERR_SEAT_EXIST","Seat already exists", CONFLICT),
+  SHOWTIME_NOT_FOUND("SHOWTIME_NOT_FOUND", "Showtime not found", NOT_FOUND),
+  INVALID_SHOWTIME_TIME("INVALID_SHOWTIME_TIME", "End time must be after start time", BAD_REQUEST),
+  SHOWTIME_CONFLICT("SHOWTIME_CONFLICT", "Showtime conflicts with another schedule in this theater", CONFLICT)
   ;
 
   private final String code;
