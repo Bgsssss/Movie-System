@@ -45,7 +45,7 @@ public class MovieController {
   }
 
   @PatchMapping(
-      path = "/{idMovie}",
+      path = "/{movieId}",
       consumes = MediaType.APPLICATION_JSON_VALUE,
       produces = MediaType.APPLICATION_JSON_VALUE
   )
@@ -53,21 +53,21 @@ public class MovieController {
   public WebResponse<MovieResponse> updateMovie(
       @Valid
       @RequestBody UpdateMovieRequest request,
-      @PathVariable("idMovie") Long idMovie) {
+      @PathVariable("movieId") Long movieId) {
 
-    MovieResponse response = this.movieService.updateMovie(idMovie, request);
+    MovieResponse response = this.movieService.updateMovie(movieId, request);
     return WebResponse.<MovieResponse>builder()
         .data(response)
         .build();
   }
 
   @DeleteMapping(
-      path = "/{idMovie}",
+      path = "/{movieId}",
       produces = MediaType.APPLICATION_JSON_VALUE
   )
   @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
-  public WebResponse<String> deleteMovie(@PathVariable("idMovie") Long idMovie) {
-    movieService.deleteMovie(idMovie);
+  public WebResponse<String> deleteMovie(@PathVariable("movieId") Long movieId) {
+    movieService.deleteMovie(movieId);
     return WebResponse.<String>builder()
         .data("Movie deleted successfully")
         .build();

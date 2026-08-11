@@ -34,9 +34,9 @@ public class MovieServiceImpl implements MovieService {
 
   @Override
   @Transactional
-  public MovieResponse updateMovie(Long MovieId, UpdateMovieRequest request) {
-    final Movie movie = this.movieRepository.findById(MovieId)
-        .orElseThrow(() -> new BusinessException(ErrorCode.MOVIE_NOT_FOUND, MovieId));
+  public MovieResponse updateMovie(Long movieId, UpdateMovieRequest request) {
+    final Movie movie = this.movieRepository.findById(movieId)
+        .orElseThrow(() -> new BusinessException(ErrorCode.MOVIE_NOT_FOUND, movieId));
 
     movieMapper.updateMovie(movie, request);
     final Movie saved = this.movieRepository.save(movie);
@@ -44,9 +44,9 @@ public class MovieServiceImpl implements MovieService {
   }
 
   @Override
-  public void deleteMovie(Long MovieId) {
-    final Movie movie = this.movieRepository.findById(MovieId)
-        .orElseThrow(() -> new BusinessException(ErrorCode.MOVIE_NOT_FOUND, MovieId));
+  public void deleteMovie(Long movieId) {
+    final Movie movie = this.movieRepository.findById(movieId)
+        .orElseThrow(() -> new BusinessException(ErrorCode.MOVIE_NOT_FOUND, movieId));
     // soft delete
     movie.setIsActive(false);
     this.movieRepository.save(movie);
@@ -54,9 +54,9 @@ public class MovieServiceImpl implements MovieService {
 
   @Override
   @Transactional(readOnly = true)
-  public MovieResponse getMovieById(Long MovieId) {
-    Movie movie = movieRepository.findById(MovieId)
-        .orElseThrow(() -> new BusinessException(ErrorCode.MOVIE_NOT_FOUND, MovieId));
+  public MovieResponse getMovieById(Long movieId) {
+    Movie movie = movieRepository.findById(movieId)
+        .orElseThrow(() -> new BusinessException(ErrorCode.MOVIE_NOT_FOUND, movieId));
     return movieMapper.toMovieResponse(movie);
   }
 

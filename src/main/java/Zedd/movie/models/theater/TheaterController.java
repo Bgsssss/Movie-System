@@ -39,41 +39,41 @@ public class TheaterController {
   }
 
   @PatchMapping(
-      path = "/{idTheater}",
+      path = "/{theaterId}",
       consumes = MediaType.APPLICATION_JSON_VALUE,
       produces = MediaType.APPLICATION_JSON_VALUE
   )
   @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
   public WebResponse<TheaterResponse> updateTheater(
-      @PathVariable("idTheater") Long idTheater,
+      @PathVariable("theaterId") Long theaterId,
       @Valid @RequestBody UpdateTheaterRequest request){
 
-    TheaterResponse response = this.theaterService.updateTheater(idTheater, request);
+    TheaterResponse response = this.theaterService.updateTheater(theaterId, request);
     return WebResponse.<TheaterResponse>builder()
         .data(response)
         .build();
   }
 
   @DeleteMapping(
-      path = "/{idTheater}",
+      path = "/{theaterId}",
       produces = MediaType.APPLICATION_JSON_VALUE
   )
   @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
-  public WebResponse<String> delete(@PathVariable("idTheater") Long idTheater) {
+  public WebResponse<String> delete(@PathVariable("theaterId") Long theaterId) {
 
-    theaterService.deleteTheater(idTheater);
+    theaterService.deleteTheater(theaterId);
     return WebResponse.<String>builder()
         .data("Theater deleted successfully")
         .build();
   }
 
   @GetMapping(
-      path = "/{idTheater}",
+      path = "/{theaterId}",
       produces = MediaType.APPLICATION_JSON_VALUE
   )
-  public WebResponse<TheaterResponse> getById(@PathVariable("idTheater") Long idTheater) {
+  public WebResponse<TheaterResponse> getById(@PathVariable("theaterId") Long theaterId) {
 
-    TheaterResponse response = theaterService.getTheaterById(idTheater);
+    TheaterResponse response = theaterService.getTheaterById(theaterId);
     return WebResponse.<TheaterResponse>builder()
         .data(response)
         .build();

@@ -5,14 +5,15 @@ import Zedd.movie.models.movie.req.SearchMovieRequest;
 import Zedd.movie.models.movie.req.UpdateMovieRequest;
 import Zedd.movie.models.movie.res.MovieResponse;
 import org.springframework.data.domain.Page;
+
 public interface MovieService {
   MovieResponse createMovie(CreateMovieRequest request);
 
-  MovieResponse updateMovie(Long id, UpdateMovieRequest request);
+  MovieResponse updateMovie(Long movieId, UpdateMovieRequest request);
 
-  void deleteMovie(Long id);
+  void deleteMovie(Long movieId);
 
-  MovieResponse getMovieById(Long id);
+  MovieResponse getMovieById(Long movieId);
 
   Page<MovieResponse> searchMovies(SearchMovieRequest request);
 

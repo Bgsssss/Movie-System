@@ -18,7 +18,6 @@ public enum ErrorCode {
   ERR_SENDING_ACTIVATION_EMAIL("ERR_SENDING_ACTIVATION_EMAIL",
       "An error occurred while sending the activation email",
       HttpStatus.INTERNAL_SERVER_ERROR),
-
   ERR_USER_DISABLED("ERR_USER_DISABLED",
       "User account is disabled, please activate your account or contact the administrator",
       UNAUTHORIZED),
@@ -33,13 +32,10 @@ public enum ErrorCode {
   USERNAME_NOT_FOUND("USERNAME_NOT_FOUND", "Cannot find user with the provided username", NOT_FOUND),
   CATEGORY_ALREADY_EXISTS_FOR_USER("CATEGORY_ALREADY_EXISTS_FOR_USER", "Category already exists for this user", CONFLICT),
   MOVIE_NOT_FOUND("MOVIE_NOT_FOUND", "Cannot find movies with this id {}", NOT_FOUND),
-
   THEATER_NOT_FOUND("THEATER_NOT_FOUND", "Cannot find theater with this id {}", NOT_FOUND),
-  FORBIDDEN(
-      "FORBIDDEN",
-      "You do not have permission to access this resource",
-      HttpStatus.FORBIDDEN
-  )
+  FORBIDDEN("FORBIDDEN", "You do not have permission to access this resource", HttpStatus.FORBIDDEN),
+  SEAT_NOT_FOUND("SEAT_NOT_FOUND", "Seat not found", NOT_FOUND),
+  SEAT_ALREADY_EXISTS("ERR_SEAT_EXIST","Seat already exists", CONFLICT)
   ;
 
   private final String code;
