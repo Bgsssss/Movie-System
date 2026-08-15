@@ -20,15 +20,16 @@ public enum ErrorCode {
       HttpStatus.INTERNAL_SERVER_ERROR),
   ERR_USER_DISABLED("ERR_USER_DISABLED",
       "User account is disabled, please activate your account or contact the administrator",
-      UNAUTHORIZED),
+      HttpStatus.UNAUTHORIZED),
   INVALID_CURRENT_PASSWORD("INVALID_CURRENT_PASSWORD", "The current password is incorrect", BAD_REQUEST),
   USER_NOT_FOUND("USER_NOT_FOUND", "User not found", NOT_FOUND),
   ACCOUNT_ALREADY_DEACTIVATED("ACCOUNT_ALREADY_DEACTIVATED", "Account has been deactivated", BAD_REQUEST),
   ACCOUNT_ALREADY_ACTIVE("ACCOUNT_ALREADY_ACTIVE", "Account has been active", BAD_REQUEST),
-  BAD_CREDENTIALS("BAD_CREDENTIALS", "Username and / or password is incorrect", UNAUTHORIZED),
+  BAD_CREDENTIALS("BAD_CREDENTIALS", "Username and / or password is incorrect", HttpStatus.UNAUTHORIZED),
   INTERNAL_EXCEPTION("INTERNAL_EXCEPTION",
       "An internal exception occurred, please try again or contact the admin",
       HttpStatus.INTERNAL_SERVER_ERROR),
+  UNAUTHORIZED("UNAUTHORIZED", "Authentication is required", HttpStatus.UNAUTHORIZED),
   USERNAME_NOT_FOUND("USERNAME_NOT_FOUND", "Cannot find user with the provided username", NOT_FOUND),
   CATEGORY_ALREADY_EXISTS_FOR_USER("CATEGORY_ALREADY_EXISTS_FOR_USER", "Category already exists for this user", CONFLICT),
   MOVIE_NOT_FOUND("MOVIE_NOT_FOUND", "Cannot find movies with this id {}", NOT_FOUND),
@@ -38,8 +39,15 @@ public enum ErrorCode {
   SEAT_ALREADY_EXISTS("ERR_SEAT_EXIST","Seat already exists", CONFLICT),
   SHOWTIME_NOT_FOUND("SHOWTIME_NOT_FOUND", "Showtime not found", NOT_FOUND),
   INVALID_SHOWTIME_TIME("INVALID_SHOWTIME_TIME", "End time must be after start time", BAD_REQUEST),
-  SHOWTIME_CONFLICT("SHOWTIME_CONFLICT", "Showtime conflicts with another schedule in this theater", CONFLICT)
-  ;
+  SHOWTIME_CONFLICT("SHOWTIME_CONFLICT", "Showtime conflicts with another schedule in this theater", CONFLICT),
+  SHOWTIME_NOT_AVAILABLE("SHOWTIME_NOT_AVAILABLE", "Showtime is not available", HttpStatus.BAD_REQUEST),
+  SHOWTIME_ALREADY_STARTED("SHOWTIME_ALREADY_STARTED", "Showtime has already started", HttpStatus.BAD_REQUEST),
+  SEAT_NOT_IN_THEATER("SEAT_NOT_IN_THEATER", "Seat does not belong to the showtime theater", HttpStatus.BAD_REQUEST),
+  SEAT_ALREADY_LOCKED("SEAT_ALREADY_LOCKED", "One or more seats are currently reserved by another user", HttpStatus.CONFLICT),
+  SEAT_ALREADY_RESERVED("SEAT_ALREADY_RESERVED", "One or more seats have already been reserved", HttpStatus.CONFLICT),
+  DUPLICATE_SEAT("DUPLICATE_SEAT", "Duplicate seat is not allowed", HttpStatus.BAD_REQUEST),
+  RESERVATION_NOT_FOUND("RESERVATION_NOT_FOUND", "Reservation not found", HttpStatus.NOT_FOUND),
+  RESERVATION_CANNOT_BE_CANCELLED("RESERVATION_CANNOT_BE_CANCELLED", "Only pending reservations can be cancelled", HttpStatus.BAD_REQUEST);
 
   private final String code;
   private final String defaultMessage;
