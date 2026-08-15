@@ -1,0 +1,35 @@
+package Zedd.movie.models.reservation;
+
+import Zedd.movie.enums.ReservationStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
+
+public interface ReservationRepository extends JpaRepository<Reservation, Long> {
+
+  Page<Reservation> findAllByUserId(Long userId, Pageable pageable);
+
+  List<Reservation> findAllByReservationStatusAndExpiresAtBefore(
+      ReservationStatus status, LocalDateTime dateTime
+  );
+
+  @Query("""
+      SELECT rs.seat.id
+      FROM Reservation r
+      JOIN r.reservationSeats rs
+      WHERE r.showtime.id = :showtimeId
+        AND rs.seat.id IN :seatIds
+        AND r.reservationStatus IN :statuses
+      """)
+  List<Long> findReservedSeatIds(
+      @Param("showtimeId") Long showtimeId,
+      @Param("seatIds") List<Long> seatIds,
+      @Param("statuses") List<ReservationStatus> statuses
+  );
+}
