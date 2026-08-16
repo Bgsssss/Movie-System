@@ -5,6 +5,8 @@ import Zedd.movie.enums.ShowtimeStatus;
 import Zedd.movie.exception.BusinessException;
 import Zedd.movie.exception.ErrorCode;
 import Zedd.movie.models.reservation.*;
+import Zedd.movie.models.reservation.event.SeatEvent;
+import Zedd.movie.models.reservation.event.SeatEventPublisher;
 import Zedd.movie.models.reservation.req.CreateReservationRequest;
 import Zedd.movie.models.reservation.res.ReservationResponse;
 import Zedd.movie.models.seat.Seat;
@@ -40,6 +42,8 @@ public class ReservationServiceImpl implements ReservationService {
   private final ShowtimeRepository showtimeRepository;
 
   private final UserRepository userRepository;
+
+  private final SeatEventPublisher seatEventPublisher;
 
   @Override
   @Transactional
@@ -133,6 +137,13 @@ public class ReservationServiceImpl implements ReservationService {
 
       Reservation saved = reservationRepository.save(reservation);
 
+      seatEventPublisher.publish(
+          new SeatEvent(
+              "SEAT_RESERVED",
+              showtime.getId(),
+              request.getSeatIds()
+          ));
+
       return reservationMapper.toResponse(saved);
 
     } catch (RuntimeException ex) {
@@ -206,6 +217,19 @@ public class ReservationServiceImpl implements ReservationService {
           user.getId()
       );
     }
+
+    List<Long> seatIds = reservation.getReservationSeats()
+            .stream()
+            .map(reservationSeat -> reservationSeat.getSeat().getId())
+            .toList();
+
+    seatEventPublisher.publish(
+        new SeatEvent(
+            "SEAT_RELEASED",
+            reservation.getShowtime().getId(),
+            seatIds
+        )
+    );
   }
 
   private User getCurrentUser() {
