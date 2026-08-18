@@ -47,7 +47,12 @@ public enum ErrorCode {
   SEAT_ALREADY_RESERVED("SEAT_ALREADY_RESERVED", "One or more seats have already been reserved", HttpStatus.CONFLICT),
   DUPLICATE_SEAT("DUPLICATE_SEAT", "Duplicate seat is not allowed", HttpStatus.BAD_REQUEST),
   RESERVATION_NOT_FOUND("RESERVATION_NOT_FOUND", "Reservation not found", HttpStatus.NOT_FOUND),
-  RESERVATION_CANNOT_BE_CANCELLED("RESERVATION_CANNOT_BE_CANCELLED", "Only pending reservations can be cancelled", HttpStatus.BAD_REQUEST);
+  RESERVATION_CANNOT_BE_CANCELLED("RESERVATION_CANNOT_BE_CANCELLED", "Only pending reservations can be cancelled", HttpStatus.BAD_REQUEST),
+  PAYMENT_NOT_FOUND("PAYMENT_NOT_FOUND", "Payment not found", NOT_FOUND),
+  PAYMENT_INVALID_RESERVATION("PAYMENT_INVALID_RESERVATION", "Reservation cannot be paid", BAD_REQUEST),
+  PAYMENT_ALREADY_PROCESSED("PAYMENT_ALREADY_PROCESSED", "Payment has already been processed", CONFLICT),
+  RESERVATION_EXPIRED("RESERVATION_EXPIRED", "Reservation has expired", BAD_REQUEST),
+  ;
 
   private final String code;
   private final String defaultMessage;
