@@ -15,5 +15,6 @@ public class PaymentResponse {
   private BigDecimal amount;
   private PaymentStatus paymentStatus;
   private LocalDateTime createdAt;
+  private LocalDateTime updatedAt;
   private LocalDateTime paidAt;
 }
