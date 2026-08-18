@@ -52,6 +52,7 @@ public enum ErrorCode {
   PAYMENT_INVALID_RESERVATION("PAYMENT_INVALID_RESERVATION", "Reservation cannot be paid", BAD_REQUEST),
   PAYMENT_ALREADY_PROCESSED("PAYMENT_ALREADY_PROCESSED", "Payment has already been processed", CONFLICT),
   RESERVATION_EXPIRED("RESERVATION_EXPIRED", "Reservation has expired", BAD_REQUEST),
+  PAYMENT_ALREADY_EXISTS("PAYMENT_ALREADY_EXISTS", "Payment already exists for this reservation", CONFLICT)
   ;
 
   private final String code;
