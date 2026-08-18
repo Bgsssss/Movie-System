@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @Table(name = "payments", indexes = {
-    @Index(name = "idx_payment_status", columnList = "paymentStatus")
+    @Index(name = "idx_payment_status", columnList = "payment_Status")
 })
 public class Payment {
 
@@ -39,7 +39,7 @@ public class Payment {
   @Column(nullable = false)
   private Long version;
 
-  @Column(nullable = false, updatable = false, columnDefinition = "TIMESTAMP  ")
+  @Column(nullable = false, updatable = false, columnDefinition = "TIMESTAMP")
   private LocalDateTime createdAt;
 
   @Column(nullable = false, columnDefinition = "TIMESTAMP")
