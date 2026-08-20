@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @Table(name = "payments", indexes = {
-    @Index(name = "idx_payment_status", columnList = "payment_Status")
+    @Index(name = "idx_payment_status", columnList = "payment_status")
 })
 public class Payment {
 
