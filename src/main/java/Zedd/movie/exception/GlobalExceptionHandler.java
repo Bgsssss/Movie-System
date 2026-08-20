@@ -1,6 +1,7 @@
 package Zedd.movie.exception;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.validation.FieldError;
@@ -72,6 +73,17 @@ public class GlobalExceptionHandler {
             ErrorCode.FORBIDDEN,
             "Access Denied"
         ));
+  }
+
+  @ExceptionHandler(HttpMessageNotReadableException.class)
+  public ResponseEntity<ErrorResponse> handleMalformedJson(HttpMessageNotReadableException ex) {
+    ErrorResponse error = new ErrorResponse(
+        "INVALID_REQUEST_BODY",
+        "Request body is invalid or incomplete",
+        HttpStatus.BAD_REQUEST.value(),
+        LocalDateTime.now()
+    );
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
   }
 
   @ExceptionHandler(Exception.class)
