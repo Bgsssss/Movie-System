@@ -30,6 +30,7 @@ public enum ErrorCode {
       HttpStatus.INTERNAL_SERVER_ERROR),
   UNAUTHORIZED("UNAUTHORIZED", "Authentication is required", HttpStatus.UNAUTHORIZED),
   USERNAME_NOT_FOUND("USERNAME_NOT_FOUND", "Cannot find user with the provided username", NOT_FOUND),
+  INVALID_DATE_RANGE("INVALID_DATE_RANGE", "The start date must be before the end date ",HttpStatus.BAD_REQUEST),
   CATEGORY_ALREADY_EXISTS_FOR_USER("CATEGORY_ALREADY_EXISTS_FOR_USER", "Category already exists for this user", CONFLICT),
   MOVIE_NOT_FOUND("MOVIE_NOT_FOUND", "Cannot find movies with this id {}", NOT_FOUND),
   THEATER_NOT_FOUND("THEATER_NOT_FOUND", "Cannot find theater with this id {}", NOT_FOUND),
