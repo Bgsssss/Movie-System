@@ -7,7 +7,6 @@ import Zedd.movie.models.dashboard.DashboardService;
 import Zedd.movie.models.dashboard.res.*;
 import Zedd.movie.models.payment.PaymentRepository;
 import Zedd.movie.models.reservation.ReservationRepository;
-import Zedd.movie.models.showtimes.ShowtimeRepository;
 import Zedd.movie.models.theater.TheaterRespository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
