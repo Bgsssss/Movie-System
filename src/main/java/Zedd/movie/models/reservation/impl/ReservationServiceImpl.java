@@ -165,7 +165,15 @@ public class ReservationServiceImpl implements ReservationService {
     Reservation reservation = reservationRepository.findById(reservationId)
             .orElseThrow(() -> new BusinessException(ErrorCode.RESERVATION_NOT_FOUND));
 
-    if (!reservation.getUser().getId().equals(user.getId())) {
+    boolean isOwner = reservation.getUser().getId().equals(user.getId());
+
+    boolean isAdmin = SecurityContextHolder.getContext()
+        .getAuthentication()
+        .getAuthorities()
+        .stream()
+        .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_SUPER_ADMIN"));
+
+    if (!isOwner && !isAdmin) {
       throw new BusinessException(ErrorCode.FORBIDDEN);
     }
 
