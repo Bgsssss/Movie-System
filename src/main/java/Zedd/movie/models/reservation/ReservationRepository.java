@@ -19,6 +19,17 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
   );
 
   @Query("""
+    SELECT r FROM Reservation r
+    WHERE (:userId IS NULL OR r.user.id = :userId)
+    AND (:status IS NULL OR r.reservationStatus = :status)
+""")
+  Page<Reservation> findAllForAdmin(
+      @Param("userId") Long userId,
+      @Param("status") ReservationStatus status,
+      Pageable pageable
+  );
+
+  @Query("""
       SELECT rs.seat.id
       FROM Reservation r
       JOIN r.reservationSeats rs

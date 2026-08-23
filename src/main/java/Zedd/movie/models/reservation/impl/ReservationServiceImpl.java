@@ -194,6 +194,14 @@ public class ReservationServiceImpl implements ReservationService {
   }
 
   @Override
+  @Transactional(readOnly = true)
+  public Page<ReservationResponse> getAllReservations(Long userId, ReservationStatus status, Pageable pageable) {
+    return reservationRepository
+        .findAllForAdmin(userId, status, pageable)
+        .map(reservationMapper::toResponse);
+  }
+
+  @Override
   @Transactional
   public void cancelReservation(Long reservationId) {
 
