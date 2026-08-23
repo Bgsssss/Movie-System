@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
-import java.util.Collection;
 import java.util.List;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
@@ -17,6 +16,17 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
   List<Reservation> findAllByReservationStatusAndExpiresAtBefore(
       ReservationStatus status, LocalDateTime dateTime
+  );
+
+  @Query("""
+    SELECT r FROM Reservation r
+    WHERE (:userId IS NULL OR r.user.id = :userId)
+    AND (:status IS NULL OR r.reservationStatus = :status)
+""")
+  Page<Reservation> findAllForAdmin(
+      @Param("userId") Long userId,
+      @Param("status") ReservationStatus status,
+      Pageable pageable
   );
 
   @Query("""
