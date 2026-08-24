@@ -7,7 +7,9 @@ import Zedd.movie.models.dashboard.DashboardService;
 import Zedd.movie.models.dashboard.res.*;
 import Zedd.movie.models.payment.PaymentRepository;
 import Zedd.movie.models.reservation.ReservationRepository;
-import Zedd.movie.models.theater.TheaterRespository;
+import Zedd.movie.models.reservation.res.ReservationStatusCountResponse;
+import Zedd.movie.models.showtimes.ShowtimeRepository;
+import Zedd.movie.models.theater.TheaterRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +30,8 @@ public class DashboardServiceImpl implements DashboardService {
 
   private final PaymentRepository paymentRepository;
   private final ReservationRepository reservationRepository;
-  private final TheaterRespository theaterRespository;
+  private final TheaterRepository theaterRepository;
+  private final ShowtimeRepository showtimeRepository;
   @Override
   @Transactional(readOnly = true)
   public DashboardSummaryResponse getSummary(DashboardRange range, LocalDate startDate, LocalDate endDate) {
@@ -37,14 +40,29 @@ public class DashboardServiceImpl implements DashboardService {
     LocalDateTime start = resolved[0].atStartOfDay();
     LocalDateTime end = resolved[1].plusDays(1).atStartOfDay();
 
+    Map<String, Long> reservationsByStatus = reservationRepository.countByStatus(start, end).stream()
+        .collect(Collectors.toMap(
+            r -> r.getStatus().name(),
+            ReservationStatusCountResponse::getCount
+        ));
+
     return DashboardSummaryResponse.builder()
         .totalRevenue(paymentRepository.getTotalRevenue(start, end))
         .totalTransactions(paymentRepository.countSuccessfulPayments(start, end))
-        .reservationsByStatus(getReservationsByStatus(start, end))
-        .topMovies(getTopMovies(start, end))
-        .occupancyByTheater(getOccupancyByTheater(start, end))
+        .reservationsByStatus(reservationsByStatus)
+        .topMovies(reservationRepository.getTopMovies(start, end).stream().limit(10).toList())
+        .occupancyByTheater(theaterRepository.getOccupancyByTheater(start, end))
         .revenueGraph(getDailyRevenue(start, end))
         .build();
+  }
+
+  @Override
+  public List<UpcomingShowResponse> getUpcomingShows(DashboardRange range, LocalDate startDate, LocalDate endDate) {
+    LocalDate[] resolved = resolveRange(range, startDate, endDate);
+    LocalDateTime start = resolved[0].atStartOfDay();
+    LocalDateTime end = resolved[1].plusDays(1).atStartOfDay();
+
+    return showtimeRepository.getUpcomingShowsOccupancy(start, end);
   }
 
   private LocalDate[] resolveRange(DashboardRange range, LocalDate startDate, LocalDate endDate) {
@@ -70,43 +88,6 @@ public class DashboardServiceImpl implements DashboardService {
         yield new LocalDate[]{startDate, endDate};
       }
     };
-  }
-
-  private Map<String, Long> getReservationsByStatus(LocalDateTime start, LocalDateTime end) {
-    List<Object[]> raw = reservationRepository.countByStatus(start, end);
-    return raw.stream().collect(Collectors.toMap(
-        row -> row[0].toString(),
-        row -> (Long) row[1]
-    ));
-  }
-
-  private List<TopMovieResponse> getTopMovies(LocalDateTime start, LocalDateTime end) {
-    return reservationRepository.getTopMovies(start, end).stream()
-        .map(row -> TopMovieResponse.builder()
-            .movieId((Long) row[0])
-            .title((String) row[1])
-            .totalSeatsSold((Long) row[2])
-            .build())
-        .limit(10)
-        .toList();
-  }
-
-  private List<TheaterOccupancyResponse> getOccupancyByTheater(LocalDateTime start, LocalDateTime end) {
-    return theaterRespository.getOccupancyByTheater(start, end).stream()
-        .map(row -> {
-          long totalSeats = (Long) row[2];
-          long soldSeats = (Long) row[3];
-          double rate = totalSeats == 0 ? 0.0 : (soldSeats * 100.0 / totalSeats);
-
-          return TheaterOccupancyResponse.builder()
-              .theaterId((Long) row[0])
-              .theaterName((String) row[1])
-              .totalSeatsAvailable(totalSeats)
-              .totalSeatsSold(soldSeats)
-              .occupancyRate(Math.round(rate * 100.0) / 100.0)
-              .build();
-        })
-        .toList();
   }
 
   private List<DailyRevenueResponse> getDailyRevenue(LocalDateTime start, LocalDateTime end) {
