@@ -85,12 +85,4 @@ public class GlobalExceptionHandler {
     );
     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
   }
-
-  @ExceptionHandler(Exception.class)
-  public ResponseEntity<ErrorResponse> handleGenericException(Exception ex) {
-    log.error("Unhandled exception", ex);
-    return ResponseEntity
-        .status(ErrorCode.INTERNAL_EXCEPTION.getStatus())
-        .body(ErrorResponse.of(ErrorCode.INTERNAL_EXCEPTION, ErrorCode.INTERNAL_EXCEPTION.getDefaultMessage()));
-  }
 }
