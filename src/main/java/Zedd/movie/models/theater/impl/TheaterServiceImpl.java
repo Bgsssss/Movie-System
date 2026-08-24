@@ -21,41 +21,41 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class TheaterServiceImpl implements TheaterService {
 
-  private final TheaterRespository theaterRespository;
+  private final TheaterRepository theaterRepository;
   private final TheaterMapper theaterMapper;
 
   @Override
   @Transactional
   public TheaterResponse createTheater(CreateTheaterRequest request) {
     final Theater theater = this.theaterMapper.toTheater(request);
-    final Theater saved = this.theaterRespository.save(theater);
+    final Theater saved = this.theaterRepository.save(theater);
     return this.theaterMapper.toTheaterResponse(saved);
   }
 
   @Override
   @Transactional
   public TheaterResponse updateTheater(Long theaterId, UpdateTheaterRequest request) {
-    final Theater theater = this.theaterRespository.findById(theaterId)
+    final Theater theater = this.theaterRepository.findById(theaterId)
         .orElseThrow(() -> new BusinessException(ErrorCode.THEATER_NOT_FOUND, theaterId));
 
     this.theaterMapper.updateTheater(theater, request);
-    final Theater saved = this.theaterRespository.save(theater);
+    final Theater saved = this.theaterRepository.save(theater);
     return this.theaterMapper.toTheaterResponse(saved);
   }
 
   @Override
   public void deleteTheater(Long theaterId) {
-    final Theater theater = this.theaterRespository.findById(theaterId)
+    final Theater theater = this.theaterRepository.findById(theaterId)
         .orElseThrow(() -> new BusinessException(ErrorCode.THEATER_NOT_FOUND, theaterId));
 
     theater.setIsActive(false);
-    this.theaterRespository.save(theater);
+    this.theaterRepository.save(theater);
   }
 
   @Override
   @Transactional(readOnly = true)
   public TheaterResponse getTheaterById(Long theaterId) {
-    final Theater theater = this.theaterRespository.findById(theaterId)
+    final Theater theater = this.theaterRepository.findById(theaterId)
         .orElseThrow(() -> new BusinessException(ErrorCode.THEATER_NOT_FOUND, theaterId));
     return this.theaterMapper.toTheaterResponse(theater);
   }
@@ -69,7 +69,7 @@ public class TheaterServiceImpl implements TheaterService {
         Sort.by("name").ascending()
     );
 
-    return this.theaterRespository.findAll(
+    return this.theaterRepository.findAll(
         TheaterSpecification.filterBy(request),
         pageable
     ).map(theaterMapper::toTheaterResponse);

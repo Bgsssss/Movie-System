@@ -7,7 +7,7 @@ import Zedd.movie.models.seat.req.CreateSeatRequest;
 import Zedd.movie.models.seat.req.UpdateSeatRequest;
 import Zedd.movie.models.seat.res.SeatResponse;
 import Zedd.movie.models.theater.Theater;
-import Zedd.movie.models.theater.TheaterRespository;
+import Zedd.movie.models.theater.TheaterRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,14 +19,14 @@ import java.util.List;
 public class SeatServiceImpl implements SeatService {
 
   private final SeatRepository seatRepository;
-  private final TheaterRespository theaterRespository;
+  private final TheaterRepository theaterRepository;
   private final SeatMapper seatMapper;
 
   @Override
   @Transactional
   public SeatResponse createSeat(Long theaterId, CreateSeatRequest request) {
 
-    Theater theater = this.theaterRespository.findById(theaterId)
+    Theater theater = this.theaterRepository.findById(theaterId)
         .orElseThrow(() ->
             new BusinessException(
                 ErrorCode.THEATER_NOT_FOUND,
@@ -64,7 +64,7 @@ public class SeatServiceImpl implements SeatService {
   @Transactional(readOnly = true)
   public List<SeatResponse> getSeatsByTheater(Long theaterId) {
 
-    if (!this.theaterRespository.existsById(theaterId)) {
+    if (!this.theaterRepository.existsById(theaterId)) {
       throw new BusinessException(
           ErrorCode.THEATER_NOT_FOUND,
           theaterId
@@ -81,7 +81,7 @@ public class SeatServiceImpl implements SeatService {
   @Transactional(readOnly = true)
   public SeatResponse getSeatById(Long theaterId, Long seatId) {
 
-    if (!this.theaterRespository.existsById(theaterId)) {
+    if (!this.theaterRepository.existsById(theaterId)) {
       throw new BusinessException(
           ErrorCode.THEATER_NOT_FOUND,
           theaterId
@@ -110,7 +110,7 @@ public class SeatServiceImpl implements SeatService {
   @Transactional
   public SeatResponse updateSeat(Long theaterId, Long seatId, UpdateSeatRequest request) {
 
-    if (!this.theaterRespository.existsById(theaterId)) {
+    if (!this.theaterRepository.existsById(theaterId)) {
       throw new BusinessException(
           ErrorCode.THEATER_NOT_FOUND,
           theaterId
@@ -166,7 +166,7 @@ public class SeatServiceImpl implements SeatService {
   @Transactional
   public void deleteSeat(Long theaterId, Long seatId) {
 
-    if (!this.theaterRespository.existsById(theaterId)) {
+    if (!this.theaterRepository.existsById(theaterId)) {
       throw new BusinessException(
           ErrorCode.THEATER_NOT_FOUND,
           theaterId

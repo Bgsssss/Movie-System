@@ -13,7 +13,7 @@ import Zedd.movie.models.showtimes.req.CreateShowtimeRequest;
 import Zedd.movie.models.showtimes.req.UpdateShowtimeRequest;
 import Zedd.movie.models.showtimes.res.ShowtimeResponse;
 import Zedd.movie.models.theater.Theater;
-import Zedd.movie.models.theater.TheaterRespository;
+import Zedd.movie.models.theater.TheaterRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -31,7 +31,7 @@ public class ShowtimeServiceImpl implements ShowtimeService {
 
   private final ShowtimeRepository showtimeRepository;
   private final MovieRepository movieRepository;
-  private final TheaterRespository theaterRespository;
+  private final TheaterRepository theaterRepository;
   private final ShowtimeMapper showtimeMapper;
 
   @Override
@@ -43,7 +43,7 @@ public class ShowtimeServiceImpl implements ShowtimeService {
     Movie movie = this.movieRepository.findById(request.getMovieId())
         .orElseThrow(() -> new BusinessException(ErrorCode.MOVIE_NOT_FOUND, request.getMovieId()));
 
-    Theater theater = this.theaterRespository.findById(request.getTheaterId())
+    Theater theater = this.theaterRepository.findById(request.getTheaterId())
         .orElseThrow(() -> new BusinessException(ErrorCode.THEATER_NOT_FOUND, request.getTheaterId()));
 
     validateScheduleConflict(theater.getId(), request.getStartTime(),
@@ -95,7 +95,7 @@ public class ShowtimeServiceImpl implements ShowtimeService {
   @Transactional(readOnly = true)
   public List<ShowtimeResponse> getShowtimesByTheater(Long theaterId) {
 
-    if (!this.theaterRespository.existsById(theaterId)) {
+    if (!this.theaterRepository.existsById(theaterId)) {
       throw new BusinessException(
           ErrorCode.THEATER_NOT_FOUND,
           theaterId
@@ -144,7 +144,7 @@ public class ShowtimeServiceImpl implements ShowtimeService {
     Long theaterId = showtime.getTheater().getId();
 
     if (Objects.nonNull(request.getTheaterId())) {
-      Theater theater = this.theaterRespository.findById(request.getTheaterId())
+      Theater theater = this.theaterRepository.findById(request.getTheaterId())
               .orElseThrow(() -> new BusinessException(ErrorCode.THEATER_NOT_FOUND, request.getTheaterId()));
 
       theaterId = theater.getId();
