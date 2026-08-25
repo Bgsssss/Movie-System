@@ -113,11 +113,11 @@ public class MovieController {
   // Endpoint User
 
   @GetMapping(
-      path = "/{idMovie}",
+      path = "/{movieId}",
       produces = MediaType.APPLICATION_JSON_VALUE
   )
-  public ResponseEntity<MovieResponse> getMovie(@PathVariable("idMovie") Long idMovie) {
-    return ResponseEntity.ok(movieService.getMovieById(idMovie));
+  public ResponseEntity<MovieResponse> getMovie(@PathVariable("movieId") Long movieId) {
+    return ResponseEntity.ok(movieService.getMovieById(movieId));
   }
 
   @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
