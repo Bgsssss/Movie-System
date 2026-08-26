@@ -1,0 +1,27 @@
+services:
+  postgres:
+    container_name: movie-system
+    image: postgres:17.5
+    environment:
+      POSTGRES_USER: username
+      POSTGRES_PASSWORD: password
+      PGDATA: /data/postgres
+      POSTGRES_DB: movie_app
+    volumes:
+      - postgres:/data/postgres
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+
+  redis:
+    container_name: movie-system-redis
+    image: redis:latest
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis:/data
+    restart: unless-stopped
+
+volumes:
+  postgres:
+  redis:
