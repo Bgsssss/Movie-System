@@ -34,9 +34,6 @@ waktu tertentu.
   - [Ringkasan Endpoint](#ringkasan-endpoint)
   - [Format Error Response](#format-error-response)
 - [Alur Reservasi](#alur-reservasi)
-- [Testing](#testing)
-- [Kekurangan / Roadmap](#kekurangan--roadmap)
-- [Lisensi](#lisensi)
 
 ---
 
