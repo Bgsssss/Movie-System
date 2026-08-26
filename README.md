@@ -272,10 +272,6 @@ token yang valid (role apa pun yang sudah login).
 | | `POST /api/v1/payments/{id}/pay` | Login |
 | **Dashboard** | `GET /api/v1/admin/dashboard/summary` | `ADMIN`/`SUPER_ADMIN` |
 
-¹ `GET /api/v1/movies/admin` saat ini **belum** dibatasi role di level
-kode meskipun path-nya `/admin` — lihat
-[Kekurangan / Roadmap](#kekurangan--roadmap).
-
 Untuk skema request/response lengkap, query parameter, dan contoh
 error per-endpoint, lihat [`openapi.yaml`](./openapi.yaml).
 
