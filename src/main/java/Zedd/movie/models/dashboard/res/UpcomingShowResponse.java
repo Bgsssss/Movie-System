@@ -1,5 +1,6 @@
 package Zedd.movie.models.dashboard.res;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,6 +17,7 @@ public class UpcomingShowResponse {
   private String theaterName;
   private long totalSeats;
   private long seatsSold;
+  @JsonIgnore
   private double occupancyRate;
 
   public UpcomingShowResponse(Long showtimeId, LocalDateTime startTime, LocalDateTime endTime,
