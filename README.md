@@ -8,10 +8,6 @@ yang sama secara bersamaan (double booking), dan reservasi yang belum
 dibayar akan otomatis kedaluwarsa serta melepas kursinya setelah batas
 waktu tertentu.
 
-> ⚠️ Proyek ini masih dalam pengembangan aktif. Beberapa
-> endpoint/behavior yang didokumentasikan di bawah mengikuti kondisi
-> codebase saat ini dan bisa berubah sewaktu-waktu.
-
 > 📄 **Kontrak API lengkap ada di [`openapi.yaml`](./openapi.yaml)**
 > di root repo ini (format OpenAPI 3.0) — berisi seluruh endpoint,
 > schema request/response, role yang dibutuhkan, dan contoh error per
@@ -355,9 +351,3 @@ didokumentasikan:
 - [ ] Belum ada endpoint admin untuk list/kelola user yang sudah ada,
       selain bikin admin baru.
 - [ ] Query parameter pagination `size` belum punya batas maksimum.
-
-## Lisensi
-
-Belum ada file lisensi di repo ini. Tambahkan file `LICENSE` (mis. MIT,
-Apache 2.0) untuk memperjelas bagaimana orang lain boleh menggunakan
-kode ini.
