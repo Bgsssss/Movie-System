@@ -77,6 +77,7 @@ public class MovieController {
       path = "/admin",
       produces = MediaType.APPLICATION_JSON_VALUE
   )
+  @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
   public WebResponse<List<MovieResponse>> searchMoviesAdmin(
       @RequestParam(required = false) String title,
       @RequestParam(required = false) MovieGenre genre,
