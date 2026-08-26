@@ -324,30 +324,3 @@ POST /reservations ──► Redis SETNX lock per kursi (TTL 15 menit)
                                        melepas lock Redis, mem-publish
                                        SEAT_RELEASED — kursi bisa dipesan lagi
 ```
-
-## Testing
-
-```bash
-./mvnw test
-```
-
-> Test suite saat ini masih minim (smoke test context-load). Kontribusi
-> menambah unit/integration test untuk logika seat-locking dan
-> reservation-expiration sangat diterima.
-
-## Kekurangan / Roadmap
-
-Dicatat dari review kontrak API — lihat
-[`openapi.yaml`](./openapi.yaml) untuk behavior terbaru yang sudah
-didokumentasikan:
-
-- [ ] `GET /api/v1/movies/admin` belum benar-benar dibatasi role di
-      level kode meskipun path-nya begitu — perlu konfirmasi apakah
-      ini disengaja.
-- [ ] Belum ada `GET /api/v1/users/me` untuk melihat profil sendiri.
-- [ ] Belum ada endpoint logout / revoke refresh token.
-- [ ] Belum ada flow "lupa password" (yang ada cuma ganti password
-      saat sudah login, yang mengharuskan tahu password lama).
-- [ ] Belum ada endpoint admin untuk list/kelola user yang sudah ada,
-      selain bikin admin baru.
-- [ ] Query parameter pagination `size` belum punya batas maksimum.
