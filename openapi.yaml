@@ -1,0 +1,3598 @@
+openapi: 3.0.1
+info:
+  title: OpenApi specification
+  description: OpenApi documentation for Movie Reservation System
+  termsOfService: https://your-prod-url.com/terms
+  contact:
+    name: Movie Reservation System
+    email: bagassaput48@gmail.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+  version: '1.0'
+servers:
+- url: http://localhost:8080
+  description: Local ENV
+- url: https://your-prod-url.com
+  description: PROD ENV
+security:
+- bearerAuth: []
+tags:
+- name: Showtime
+  description: Showtime API
+- name: Authentication
+  description: Authentication API
+- name: Reservation
+  description: Reservation API
+- name: Theater
+  description: Theater API
+- name: Movie
+  description: Movie API
+- name: User
+  description: User API
+- name: Seat
+  description: Seat API
+- name: Dashboard
+  description: Dashboard API
+- name: Payment
+  description: Payment API
+paths:
+  /api/v1/users/me/password:
+    post:
+      tags:
+      - User
+      operationId: changePassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+        required: true
+      responses:
+        '204':
+          description: No Content
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                invalid_request_body:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+                confirmation_mismatch:
+                  summary: New password and confirmation do not match
+                  value:
+                    code: ERR_PASSWORD_MISMATCH
+                    message: New password and confirmation do not match
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+                invalid_current_password:
+                  summary: The current password is incorrect
+                  value:
+                    code: INVALID_CURRENT_PASSWORD
+                    message: The current password is incorrect
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+  /api/v1/theaters:
+    get:
+      tags:
+      - Theater
+      operationId: searchTheaters
+      parameters:
+      - name: name
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: location
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: isActive
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseListTheaterResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_request:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+      description: Public search, no role restriction beyond being authenticated.
+    post:
+      tags:
+      - Theater
+      operationId: createTheater
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTheaterRequest'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseTheaterResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                invalid_request_body:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  $ref: '#/components/examples/ForbiddenExample'
+      description: '**Requires role:** ADMIN or SUPER_ADMIN'
+  /api/v1/theaters/{theaterId}/seats:
+    get:
+      tags:
+      - Seat
+      operationId: getSeats
+      parameters:
+      - name: theaterId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseListSeatResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_request:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                theater_not_found:
+                  summary: Cannot find theater with this id 99
+                  value:
+                    code: THEATER_NOT_FOUND
+                    message: Cannot find theater with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+      description: Public, no role restriction beyond being authenticated.
+    post:
+      tags:
+      - Seat
+      operationId: createSeat
+      parameters:
+      - name: theaterId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSeatRequest'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseSeatResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                invalid_request_body:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  $ref: '#/components/examples/ForbiddenExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                theater_not_found:
+                  summary: Cannot find theater with this id 99
+                  value:
+                    code: THEATER_NOT_FOUND
+                    message: Cannot find theater with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                seat_already_exists:
+                  summary: Seat already exists
+                  value:
+                    code: ERR_SEAT_EXIST
+                    message: Seat already exists
+                    status: 409
+                    timestamp: '2026-08-25T10:15:30'
+      description: '**Requires role:** ADMIN or SUPER_ADMIN'
+  /api/v1/showtimes:
+    get:
+      tags:
+      - Showtime
+      operationId: getShowtimes
+      parameters:
+      - name: pageable
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Pageable'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseListShowtimeResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_request:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+      description: Public listing, no role restriction beyond being authenticated.
+    post:
+      tags:
+      - Showtime
+      operationId: createShowtime
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateShowtimeRequest'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseShowtimeResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                invalid_request_body:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+                invalid_time_range:
+                  summary: End time must be after start time
+                  value:
+                    code: INVALID_SHOWTIME_TIME
+                    message: End time must be after start time
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  $ref: '#/components/examples/ForbiddenExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                movie_not_found:
+                  summary: Cannot find movies with this id 99
+                  value:
+                    code: MOVIE_NOT_FOUND
+                    message: Cannot find movies with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+                theater_not_found:
+                  summary: Cannot find theater with this id 99
+                  value:
+                    code: THEATER_NOT_FOUND
+                    message: Cannot find theater with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                showtime_conflict:
+                  summary: Showtime conflicts with another schedule in this theater
+                  value:
+                    code: SHOWTIME_CONFLICT
+                    message: Showtime conflicts with another schedule in this theater
+                    status: 409
+                    timestamp: '2026-08-25T10:15:30'
+      description: '**Requires role:** ADMIN or SUPER_ADMIN'
+  /api/v1/reservations:
+    get:
+      tags:
+      - Reservation
+      operationId: getMyReservations
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseListReservationResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_request:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+      description: Returns reservations belonging to the authenticated user.
+    post:
+      tags:
+      - Reservation
+      operationId: createReservation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReservationRequest'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseReservationResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                invalid_request_body:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+                showtime_not_available:
+                  summary: Showtime is not available
+                  value:
+                    code: SHOWTIME_NOT_AVAILABLE
+                    message: Showtime is not available
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+                showtime_already_started:
+                  summary: Showtime has already started
+                  value:
+                    code: SHOWTIME_ALREADY_STARTED
+                    message: Showtime has already started
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+                duplicate_seat:
+                  summary: Duplicate seat is not allowed
+                  value:
+                    code: DUPLICATE_SEAT
+                    message: Duplicate seat is not allowed
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+                seat_not_in_theater:
+                  summary: Seat does not belong to the showtime theater
+                  value:
+                    code: SEAT_NOT_IN_THEATER
+                    message: Seat does not belong to the showtime theater
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                showtime_not_found:
+                  summary: Showtime not found
+                  value:
+                    code: SHOWTIME_NOT_FOUND
+                    message: Showtime not found
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+                seat_not_found:
+                  summary: Seat not found
+                  value:
+                    code: SEAT_NOT_FOUND
+                    message: Seat not found
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                seat_already_locked:
+                  summary: One or more seats are currently reserved by another user
+                  value:
+                    code: SEAT_ALREADY_LOCKED
+                    message: One or more seats are currently reserved by another user
+                    status: 409
+                    timestamp: '2026-08-25T10:15:30'
+                seat_already_reserved:
+                  summary: One or more seats have already been reserved
+                  value:
+                    code: SEAT_ALREADY_RESERVED
+                    message: One or more seats have already been reserved
+                    status: 409
+                    timestamp: '2026-08-25T10:15:30'
+  /api/v1/payments:
+    post:
+      tags:
+      - Payment
+      operationId: createPayment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentRequest'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponsePaymentResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                invalid_request_body:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+                invalid_reservation_status:
+                  summary: Reservation cannot be paid
+                  value:
+                    code: PAYMENT_INVALID_RESERVATION
+                    message: Reservation cannot be paid
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+                reservation_expired:
+                  summary: Reservation has expired
+                  value:
+                    code: RESERVATION_EXPIRED
+                    message: Reservation has expired
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  $ref: '#/components/examples/ForbiddenExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                reservation_not_found:
+                  summary: Reservation not found
+                  value:
+                    code: RESERVATION_NOT_FOUND
+                    message: Reservation not found
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                payment_already_exists:
+                  summary: Payment already exists for this reservation
+                  value:
+                    code: PAYMENT_ALREADY_EXISTS
+                    message: Payment already exists for this reservation
+                    status: 409
+                    timestamp: '2026-08-25T10:15:30'
+  /api/v1/payments/{paymentId}/pay:
+    post:
+      tags:
+      - Payment
+      operationId: payPayment
+      parameters:
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponsePaymentResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_reservation_status:
+                  summary: Reservation cannot be paid
+                  value:
+                    code: PAYMENT_INVALID_RESERVATION
+                    message: Reservation cannot be paid
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+                reservation_expired:
+                  summary: Reservation has expired
+                  value:
+                    code: RESERVATION_EXPIRED
+                    message: Reservation has expired
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  $ref: '#/components/examples/ForbiddenExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                payment_not_found:
+                  summary: Payment not found
+                  value:
+                    code: PAYMENT_NOT_FOUND
+                    message: Payment not found
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                payment_already_processed:
+                  summary: Payment has already been processed
+                  value:
+                    code: PAYMENT_ALREADY_PROCESSED
+                    message: Payment has already been processed
+                    status: 409
+                    timestamp: '2026-08-25T10:15:30'
+  /api/v1/movies:
+    get:
+      tags:
+      - Movie
+      operationId: searchMovies
+      parameters:
+      - name: title
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: genre
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ACTION
+          - THRILLER
+          - HORROR
+          - COMEDY
+          - SUSPENSE
+          - DRAMA
+          - ROMANCE
+          - SCIENCE_FICTION
+      - name: language
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseListMovieResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_request:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+      description: Public search, only active movies are returned. No role restriction
+        beyond being authenticated.
+    post:
+      tags:
+      - Movie
+      operationId: createMovie
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMovieRequest'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseMovieResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                invalid_request_body:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  $ref: '#/components/examples/ForbiddenExample'
+      description: '**Requires role:** ADMIN or SUPER_ADMIN'
+  /api/v1/auth/register:
+    post:
+      tags:
+      - Authentication
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrationRequest'
+        required: true
+      responses:
+        '201':
+          description: Created
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                invalid_request_body:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+                password_mismatch:
+                  summary: The password and confirmation do not match
+                  value:
+                    code: ERR_PASSWORD_MISMATCH
+                    message: The password and confirmation do not match
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+                validation_error:
+                  summary: Validation error (field-level)
+                  value:
+                    code: VALIDATION_ERROR
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+                    errors:
+                      firstName:
+                      - VALIDATION.REGISTRATION.FIRST_NAME.BLANK
+                      email:
+                      - VALIDATION.REGISTRATION.EMAIL.FORMAT
+                      - VALIDATION.REGISTRATION.EMAIL.DISPOSABLE
+                      phoneNumber:
+                      - VALIDATION.REGISTRATION.PHONE.FORMAT
+                      password:
+                      - VALIDATION.REGISTRATION.PASSWORD.WEAK
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                email_already_exists:
+                  summary: Email already exists
+                  value:
+                    code: ERR_EMAIL_EXISTS
+                    message: Email already exists
+                    status: 409
+                    timestamp: '2026-08-25T10:15:30'
+                phone_already_exists:
+                  summary: An account with this phone number already exists
+                  value:
+                    code: ERR_PHONE_EXISTS
+                    message: An account with this phone number already exists
+                    status: 409
+                    timestamp: '2026-08-25T10:15:30'
+      security: []
+      description: Public endpoint, no authentication required to register.
+  /api/v1/auth/register-admin:
+    post:
+      tags:
+      - Authentication
+      operationId: registerAdmin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminRegistrationRequest'
+        required: true
+      responses:
+        '201':
+          description: Created
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                invalid_request_body:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+                password_mismatch:
+                  summary: The password and confirmation do not match
+                  value:
+                    code: ERR_PASSWORD_MISMATCH
+                    message: The password and confirmation do not match
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+                validation_error:
+                  summary: Validation error (field-level)
+                  value:
+                    code: VALIDATION_ERROR
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+                    errors:
+                      firstName:
+                      - VALIDATION.REGISTRATION.FIRST_NAME.BLANK
+                      email:
+                      - VALIDATION.REGISTRATION.EMAIL.FORMAT
+                      - VALIDATION.REGISTRATION.EMAIL.DISPOSABLE
+                      phoneNumber:
+                      - VALIDATION.REGISTRATION.PHONE.FORMAT
+                      password:
+                      - VALIDATION.REGISTRATION.PASSWORD.WEAK
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  $ref: '#/components/examples/ForbiddenExample'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                email_already_exists:
+                  summary: Email already exists
+                  value:
+                    code: ERR_EMAIL_EXISTS
+                    message: Email already exists
+                    status: 409
+                    timestamp: '2026-08-25T10:15:30'
+                phone_already_exists:
+                  summary: An account with this phone number already exists
+                  value:
+                    code: ERR_PHONE_EXISTS
+                    message: An account with this phone number already exists
+                    status: 409
+                    timestamp: '2026-08-25T10:15:30'
+      description: '**Requires role:** SUPER_ADMIN'
+  /api/v1/auth/refresh:
+    post:
+      tags:
+      - Authentication
+      operationId: refresh
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                invalid_request_body:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_refresh_token:
+                  summary: Refresh token is invalid or expired
+                  value:
+                    code: INVALID_REFRESH_TOKEN
+                    message: Refresh token is invalid or expired
+                    status: 401
+                    timestamp: '2026-08-25T10:15:30'
+      security: []
+      description: Public endpoint; authenticates using the refresh token in the
+        body, not a bearer token.
+  /api/v1/auth/login:
+    post:
+      tags:
+      - Authentication
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthenticationRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                invalid_request_body:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                bad_credentials:
+                  summary: Invalid email or password
+                  value:
+                    code: BAD_CREDENTIALS
+                    message: Invalid email or password
+                    status: 401
+                    timestamp: '2026-08-25T10:15:30'
+      security: []
+      description: Public endpoint, no authentication required to log in.
+  /api/v1/users/me:
+    delete:
+      tags:
+      - User
+      operationId: deleteAccount
+      responses:
+        '204':
+          description: No Content
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+    patch:
+      tags:
+      - User
+      operationId: updateProfile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+        required: true
+      responses:
+        '204':
+          description: No Content
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                invalid_request_body:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+  /api/v1/users/me/reactivate:
+    patch:
+      tags:
+      - User
+      operationId: reactivateAccount
+      responses:
+        '204':
+          description: No Content
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                already_active:
+                  summary: Account has been active
+                  value:
+                    code: ACCOUNT_ALREADY_ACTIVE
+                    message: Account has been active
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+  /api/v1/users/me/deactivate:
+    patch:
+      tags:
+      - User
+      operationId: deactivateAccount
+      responses:
+        '204':
+          description: No Content
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                already_deactivated:
+                  summary: Account has been deactivated
+                  value:
+                    code: ACCOUNT_ALREADY_DEACTIVATED
+                    message: Account has been deactivated
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+  /api/v1/theaters/{theaterId}:
+    get:
+      tags:
+      - Theater
+      operationId: getTheaterById
+      parameters:
+      - name: theaterId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseTheaterResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_request:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                theater_not_found:
+                  summary: Cannot find theater with this id 99
+                  value:
+                    code: THEATER_NOT_FOUND
+                    message: Cannot find theater with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+      description: Public, no role restriction beyond being authenticated.
+    delete:
+      tags:
+      - Theater
+      operationId: deleteTheater
+      parameters:
+      - name: theaterId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseString'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  $ref: '#/components/examples/ForbiddenExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                theater_not_found:
+                  summary: Cannot find theater with this id 99
+                  value:
+                    code: THEATER_NOT_FOUND
+                    message: Cannot find theater with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                theater_has_active_showtimes:
+                  summary: Theater cannot be deleted because it has active showtimes
+                  value:
+                    code: THEATER_HAS_ACTIVE_SHOWTIMES
+                    message: Theater cannot be deleted because it has active showtimes
+                    status: 409
+                    timestamp: '2026-08-25T10:15:30'
+      description: '**Requires role:** ADMIN or SUPER_ADMIN'
+    patch:
+      tags:
+      - Theater
+      operationId: updateTheater
+      parameters:
+      - name: theaterId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTheaterRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseTheaterResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                invalid_request_body:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  $ref: '#/components/examples/ForbiddenExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                theater_not_found:
+                  summary: Cannot find theater with this id 99
+                  value:
+                    code: THEATER_NOT_FOUND
+                    message: Cannot find theater with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+      description: '**Requires role:** ADMIN or SUPER_ADMIN'
+  /api/v1/theaters/{theaterId}/seats/{seatId}:
+    get:
+      tags:
+      - Seat
+      operationId: getSeat
+      parameters:
+      - name: theaterId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: seatId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseSeatResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_request:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                theater_not_found:
+                  summary: Cannot find theater with this id 99
+                  value:
+                    code: THEATER_NOT_FOUND
+                    message: Cannot find theater with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+                seat_not_found:
+                  summary: Seat not found
+                  value:
+                    code: SEAT_NOT_FOUND
+                    message: Seat not found
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+      description: Public, no role restriction beyond being authenticated.
+    delete:
+      tags:
+      - Seat
+      operationId: deleteSeat
+      parameters:
+      - name: theaterId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: seatId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseString'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  $ref: '#/components/examples/ForbiddenExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                theater_not_found:
+                  summary: Cannot find theater with this id 99
+                  value:
+                    code: THEATER_NOT_FOUND
+                    message: Cannot find theater with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+                seat_not_found:
+                  summary: Seat not found
+                  value:
+                    code: SEAT_NOT_FOUND
+                    message: Seat not found
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+      description: '**Requires role:** ADMIN or SUPER_ADMIN'
+    patch:
+      tags:
+      - Seat
+      operationId: updateSeat
+      parameters:
+      - name: theaterId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: seatId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSeatRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseSeatResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                invalid_request_body:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  $ref: '#/components/examples/ForbiddenExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                theater_not_found:
+                  summary: Cannot find theater with this id 99
+                  value:
+                    code: THEATER_NOT_FOUND
+                    message: Cannot find theater with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+                seat_not_found:
+                  summary: Seat not found
+                  value:
+                    code: SEAT_NOT_FOUND
+                    message: Seat not found
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                seat_already_exists:
+                  summary: Seat already exists
+                  value:
+                    code: ERR_SEAT_EXIST
+                    message: Seat already exists
+                    status: 409
+                    timestamp: '2026-08-25T10:15:30'
+      description: '**Requires role:** ADMIN or SUPER_ADMIN'
+  /api/v1/showtimes/{showtimeId}:
+    get:
+      tags:
+      - Showtime
+      operationId: getShowtimeById
+      parameters:
+      - name: showtimeId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseShowtimeResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_request:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                showtime_not_found:
+                  summary: Showtime not found
+                  value:
+                    code: SHOWTIME_NOT_FOUND
+                    message: Showtime not found
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+      description: Public, no role restriction beyond being authenticated.
+    delete:
+      tags:
+      - Showtime
+      operationId: deleteShowtime
+      parameters:
+      - name: showtimeId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseString'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  $ref: '#/components/examples/ForbiddenExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                showtime_not_found:
+                  summary: Showtime not found
+                  value:
+                    code: SHOWTIME_NOT_FOUND
+                    message: Showtime not found
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+      description: '**Requires role:** ADMIN or SUPER_ADMIN. Returns `200 OK` with
+        a confirmation message rather than `204 No Content`, since a body is returned.'
+    patch:
+      tags:
+      - Showtime
+      operationId: updateShowtime
+      parameters:
+      - name: showtimeId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateShowtimeRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseShowtimeResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                invalid_request_body:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+                invalid_time_range:
+                  summary: End time must be after start time
+                  value:
+                    code: INVALID_SHOWTIME_TIME
+                    message: End time must be after start time
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  $ref: '#/components/examples/ForbiddenExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                showtime_not_found:
+                  summary: Showtime not found
+                  value:
+                    code: SHOWTIME_NOT_FOUND
+                    message: Showtime not found
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+                theater_not_found:
+                  summary: Cannot find theater with this id 99
+                  value:
+                    code: THEATER_NOT_FOUND
+                    message: Cannot find theater with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+                movie_not_found:
+                  summary: Cannot find movies with this id 99
+                  value:
+                    code: MOVIE_NOT_FOUND
+                    message: Cannot find movies with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                showtime_conflict:
+                  summary: Showtime conflicts with another schedule in this theater
+                  value:
+                    code: SHOWTIME_CONFLICT
+                    message: Showtime conflicts with another schedule in this theater
+                    status: 409
+                    timestamp: '2026-08-25T10:15:30'
+      description: '**Requires role:** ADMIN or SUPER_ADMIN'
+  /api/v1/movies/{movieId}:
+    get:
+      tags:
+      - Movie
+      operationId: getMovieById
+      parameters:
+      - name: movieId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseMovieResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_request:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                movie_not_found:
+                  summary: Cannot find movies with this id 99
+                  value:
+                    code: MOVIE_NOT_FOUND
+                    message: Cannot find movies with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+      description: Public, no role restriction beyond being authenticated. Response
+        shape now matches the other Movie endpoints (`WebResponseMovieResponse`).
+    delete:
+      tags:
+      - Movie
+      operationId: deleteMovie
+      parameters:
+      - name: movieId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseString'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  $ref: '#/components/examples/ForbiddenExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                movie_not_found:
+                  summary: Cannot find movies with this id 99
+                  value:
+                    code: MOVIE_NOT_FOUND
+                    message: Cannot find movies with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+      description: '**Requires role:** ADMIN or SUPER_ADMIN'
+    patch:
+      tags:
+      - Movie
+      operationId: updateMovie
+      parameters:
+      - name: movieId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMovieRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseMovieResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                invalid_request_body:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  $ref: '#/components/examples/ForbiddenExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                movie_not_found:
+                  summary: Cannot find movies with this id 99
+                  value:
+                    code: MOVIE_NOT_FOUND
+                    message: Cannot find movies with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+      description: '**Requires role:** ADMIN or SUPER_ADMIN'
+  /api/v1/showtimes/upcoming:
+    get:
+      tags:
+      - Showtime
+      operationId: getUpcomingShows
+      parameters:
+      - name: range
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - TODAY
+          - THIS_WEEK
+          - THIS_MONTH
+          - CUSTOM
+      - name: startDate
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: endDate
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseListUpcomingShowResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_date_range:
+                  summary: The start date must be before the end date
+                  value:
+                    code: INVALID_DATE_RANGE
+                    message: The start date must be before the end date
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+      description: Available to any authenticated user (not restricted to ADMIN/SUPER_ADMIN).
+        Used to show upcoming showtimes to regular users, distinct from `/admin/dashboard/summary`
+        which is the admin-only analytics view.
+  /api/v1/showtimes/theater/{theaterId}:
+    get:
+      tags:
+      - Showtime
+      operationId: getShowtimesByTheater
+      parameters:
+      - name: theaterId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseListShowtimeResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_request:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                theater_not_found:
+                  summary: Cannot find theater with this id 99
+                  value:
+                    code: THEATER_NOT_FOUND
+                    message: Cannot find theater with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+      description: Public, no role restriction beyond being authenticated.
+  /api/v1/showtimes/movie/{movieId}:
+    get:
+      tags:
+      - Showtime
+      operationId: getShowtimesByMovie
+      parameters:
+      - name: movieId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseListShowtimeResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_request:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                movie_not_found:
+                  summary: Cannot find movies with this id 99
+                  value:
+                    code: MOVIE_NOT_FOUND
+                    message: Cannot find movies with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+      description: Public, no role restriction beyond being authenticated.
+  /api/v1/showtimes/movie/{movieId}/date:
+    get:
+      tags:
+      - Showtime
+      operationId: getShowtimesByMovieAndDate
+      parameters:
+      - name: movieId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseListShowtimeResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_request:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                movie_not_found:
+                  summary: Cannot find movies with this id 99
+                  value:
+                    code: MOVIE_NOT_FOUND
+                    message: Cannot find movies with this id 99
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+      description: Public, no role restriction beyond being authenticated.
+  /api/v1/reservations/{reservationId}:
+    get:
+      tags:
+      - Reservation
+      operationId: getReservation
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseReservationResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_request:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  summary: This reservation does not belong to the authenticated
+                    user
+                  value:
+                    code: FORBIDDEN
+                    message: Access Denied
+                    status: 403
+                    timestamp: '2026-08-25T17:52:25.0244281'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                reservation_not_found:
+                  summary: Reservation not found
+                  value:
+                    code: RESERVATION_NOT_FOUND
+                    message: Reservation not found
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+      description: Only the owner of the reservation (or an ADMIN/SUPER_ADMIN) may
+        view it; otherwise `403 FORBIDDEN` is returned.
+    delete:
+      tags:
+      - Reservation
+      operationId: cancelReservation
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '204':
+          description: No Content
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                cannot_be_cancelled:
+                  summary: Only pending reservations can be cancelled
+                  value:
+                    code: RESERVATION_CANNOT_BE_CANCELLED
+                    message: Only pending reservations can be cancelled
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  summary: This reservation does not belong to the authenticated
+                    user
+                  value:
+                    code: FORBIDDEN
+                    message: Access Denied
+                    status: 403
+                    timestamp: '2026-08-25T17:52:25.0244281'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                reservation_not_found:
+                  summary: Reservation not found
+                  value:
+                    code: RESERVATION_NOT_FOUND
+                    message: Reservation not found
+                    status: 404
+                    timestamp: '2026-08-25T10:15:30'
+      description: Only the owner of the reservation (or an ADMIN/SUPER_ADMIN) may
+        cancel it; otherwise `403 FORBIDDEN` is returned.
+  /api/v1/movies/admin:
+    get:
+      tags:
+      - Movie
+      operationId: searchMoviesAdmin
+      parameters:
+      - name: title
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: genre
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ACTION
+          - THRILLER
+          - HORROR
+          - COMEDY
+          - SUSPENSE
+          - DRAMA
+          - ROMANCE
+          - SCIENCE_FICTION
+      - name: language
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: isActive
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseListMovieResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_request:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+      description: '**Note:** despite the `/admin` path, this endpoint currently
+        only requires authentication (any logged-in role) and is not restricted
+        to ADMIN/SUPER_ADMIN at the code level. Flag this with the backend team
+        if that''s unintended. `403` is intentionally omitted here to reflect the
+        current (likely buggy) behavior; add it back once access control is fixed.'
+  /api/v1/admin/reservations:
+    get:
+      tags:
+      - Reservation
+      operationId: getAllReservations
+      parameters:
+      - name: userId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - PENDING
+          - CONFIRMED
+          - CANCELLED
+          - EXPIRED
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        required: false
+        schema:
+          type: string
+          default: CREATED_AT
+          enum:
+          - CREATED_AT
+          - TOTAL_PRICE
+          - EXPIRES_AT
+          - RESERVATION_STATUS
+      - name: direction
+        in: query
+        required: false
+        schema:
+          type: string
+          default: DESC
+          enum:
+          - ASC
+          - DESC
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseListReservationResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_request:
+                  $ref: '#/components/examples/InvalidRequestBodyExample'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  $ref: '#/components/examples/ForbiddenExample'
+      description: '**Requires role:** ADMIN or SUPER_ADMIN'
+  /api/v1/admin/dashboard/summary:
+    get:
+      tags:
+      - Dashboard
+      operationId: getSummary
+      parameters:
+      - name: range
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - TODAY
+          - THIS_WEEK
+          - THIS_MONTH
+          - CUSTOM
+      - name: startDate
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: endDate
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebResponseDashboardSummaryResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_date_range:
+                  summary: The start date must be before the end date
+                  value:
+                    code: INVALID_DATE_RANGE
+                    message: The start date must be before the end date
+                    status: 400
+                    timestamp: '2026-08-25T10:15:30'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  $ref: '#/components/examples/UnauthorizedExample'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                forbidden:
+                  $ref: '#/components/examples/ForbiddenExample'
+      description: '**Requires role:** ADMIN or SUPER_ADMIN'
+components:
+  schemas:
+    ChangePasswordRequest:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+        confirmNewPassword:
+          type: string
+      example:
+        currentPassword: OldPass1!_
+        newPassword: NewPass1!_
+        confirmNewPassword: NewPass1!_
+    CreateTheaterRequest:
+      required:
+      - location
+      - name
+      - totalColumns
+      - totalRows
+      type: object
+      properties:
+        name:
+          type: string
+        location:
+          type: string
+        totalRows:
+          type: integer
+          format: int32
+          minimum: 0
+          exclusiveMinimum: true
+        totalColumns:
+          type: integer
+          format: int32
+          minimum: 0
+          exclusiveMinimum: true
+        isActive:
+          type: boolean
+      example:
+        name: CGM Grand Indonesia
+        location: Jakarta Pusat
+        totalRows: 10
+        totalColumns: 12
+        isActive: true
+    PagingResponse:
+      type: object
+      properties:
+        currentPage:
+          type: integer
+          format: int32
+        totalPage:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+    TheaterResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        location:
+          type: string
+        totalRows:
+          type: integer
+          format: int32
+        totalColumns:
+          type: integer
+          format: int32
+        isActive:
+          type: boolean
+        createdDate:
+          type: string
+          format: date-time
+        lastModifiedDate:
+          type: string
+          format: date-time
+    WebResponseTheaterResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/TheaterResponse'
+        paging:
+          $ref: '#/components/schemas/PagingResponse'
+    CreateSeatRequest:
+      required:
+      - columnNumber
+      - priceModifier
+      - rowLabel
+      - seatType
+      type: object
+      properties:
+        rowLabel:
+          type: string
+        columnNumber:
+          type: integer
+          format: int32
+          minimum: 0
+          exclusiveMinimum: true
+        seatType:
+          type: string
+          enum:
+          - REGULAR
+          - VIP
+        priceModifier:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+      example:
+        rowLabel: A
+        columnNumber: 5
+        seatType: VIP
+        priceModifier: 25000
+    SeatResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        theaterId:
+          type: integer
+          format: int64
+        rowLabel:
+          type: string
+        columnNumber:
+          type: integer
+          format: int32
+        seatType:
+          type: string
+          enum:
+          - REGULAR
+          - VIP
+        priceModifier:
+          type: number
+    WebResponseSeatResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/SeatResponse'
+        paging:
+          $ref: '#/components/schemas/PagingResponse'
+    CreateShowtimeRequest:
+      required:
+      - basePrice
+      - endTime
+      - movieId
+      - startTime
+      - theaterId
+      type: object
+      properties:
+        movieId:
+          type: integer
+          format: int64
+        theaterId:
+          type: integer
+          format: int64
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        basePrice:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+      example:
+        movieId: 1
+        theaterId: 1
+        startTime: '2026-09-01T13:00:00'
+        endTime: '2026-09-01T15:00:00'
+        basePrice: 50000
+    ShowtimeResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        movieId:
+          type: integer
+          format: int64
+        theaterId:
+          type: integer
+          format: int64
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        basePrice:
+          type: number
+        status:
+          type: string
+          enum:
+          - SCHEDULED
+          - CANCELLED
+          - COMPLETED
+        createdDate:
+          type: string
+          format: date-time
+        lastModifiedDate:
+          type: string
+          format: date-time
+    WebResponseShowtimeResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ShowtimeResponse'
+        paging:
+          $ref: '#/components/schemas/PagingResponse'
+    CreateReservationRequest:
+      required:
+      - seatIds
+      - showtimeId
+      type: object
+      properties:
+        showtimeId:
+          type: integer
+          format: int64
+        seatIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+          minItems: 1
+      example:
+        showtimeId: 1
+        seatIds:
+        - 1
+        - 2
+        - 3
+    ReservationResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        bookingCode:
+          type: string
+        userId:
+          type: integer
+          format: int64
+        movieId:
+          type: integer
+          format: int64
+        theaterId:
+          type: integer
+          format: int64
+        showtimeId:
+          type: integer
+          format: int64
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        seats:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReservationSeatResponse'
+        totalPrice:
+          type: number
+        reservationStatus:
+          type: string
+          enum:
+          - PENDING
+          - CONFIRMED
+          - CANCELLED
+          - EXPIRED
+        expiresAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    ReservationSeatResponse:
+      type: object
+      properties:
+        seatId:
+          type: integer
+          format: int64
+        rowLabel:
+          type: string
+        columnNumber:
+          type: integer
+          format: int32
+        seatType:
+          type: string
+          enum:
+          - REGULAR
+          - VIP
+        price:
+          type: number
+    WebResponseReservationResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ReservationResponse'
+        paging:
+          $ref: '#/components/schemas/PagingResponse'
+    CreatePaymentRequest:
+      required:
+      - reservationId
+      type: object
+      properties:
+        reservationId:
+          type: integer
+          format: int64
+      example:
+        reservationId: 1
+    PaymentResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        reservationId:
+          type: integer
+          format: int64
+        amount:
+          type: number
+        paymentStatus:
+          type: string
+          enum:
+          - PENDING
+          - SUCCESS
+          - FAILED
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        paidAt:
+          type: string
+          format: date-time
+    WebResponsePaymentResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/PaymentResponse'
+        paging:
+          $ref: '#/components/schemas/PagingResponse'
+    CreateMovieRequest:
+      required:
+      - durationMinutes
+      - genres
+      - language
+      - title
+      type: object
+      properties:
+        title:
+          maxLength: 255
+          minLength: 0
+          type: string
+        description:
+          type: string
+        durationMinutes:
+          type: integer
+          format: int32
+          minimum: 0
+          exclusiveMinimum: true
+        genres:
+          type: array
+          items:
+            type: string
+            enum:
+            - ACTION
+            - THRILLER
+            - HORROR
+            - COMEDY
+            - SUSPENSE
+            - DRAMA
+            - ROMANCE
+            - SCIENCE_FICTION
+          minItems: 1
+        language:
+          type: string
+        posterUrl:
+          type: string
+        rating:
+          maximum: 10.0
+          exclusiveMaximum: false
+          minimum: 0.0
+          exclusiveMinimum: false
+          type: number
+        isActive:
+          type: boolean
+      example:
+        title: Inception
+        description: A thief who steals corporate secrets through dream-sharing
+          technology.
+        durationMinutes: 148
+        genres:
+        - SCIENCE_FICTION
+        - THRILLER
+        language: English
+        posterUrl: https://example.com/posters/inception.jpg
+        rating: 8.8
+        isActive: true
+    MovieResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        description:
+          type: string
+        durationMinutes:
+          type: integer
+          format: int32
+        genres:
+          type: array
+          items:
+            type: string
+            enum:
+            - ACTION
+            - THRILLER
+            - HORROR
+            - COMEDY
+            - SUSPENSE
+            - DRAMA
+            - ROMANCE
+            - SCIENCE_FICTION
+        isActive:
+          type: boolean
+        language:
+          type: string
+        posterUrl:
+          type: string
+        rating:
+          type: number
+        createdDate:
+          type: string
+          format: date-time
+        lastModifiedDate:
+          type: string
+          format: date-time
+    WebResponseMovieResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/MovieResponse'
+        paging:
+          $ref: '#/components/schemas/PagingResponse'
+    RegistrationRequest:
+      required:
+      - confirmPassword
+      - email
+      - firstName
+      - lastName
+      - password
+      - phoneNumber
+      type: object
+      properties:
+        firstName:
+          maxLength: 50
+          minLength: 1
+          pattern: ^[\p{L} '-]+$
+          type: string
+          example: Ali
+        lastName:
+          maxLength: 50
+          minLength: 1
+          pattern: ^[\p{L} '-]+$
+          type: string
+          example: Bouali
+        email:
+          type: string
+          example: ali@mail.com
+          format: email
+          description: Must be a valid, non-disposable email address (temporary/throwaway
+            email domains are rejected).
+        phoneNumber:
+          pattern: ^\+?[1-9]\d{1,14}$
+          type: string
+          example: '+4912389765634'
+        password:
+          maxLength: 72
+          minLength: 8
+          pattern: ^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*\W).*$
+          type: string
+          example: pAssword1!_
+        confirmPassword:
+          maxLength: 72
+          minLength: 8
+          type: string
+          example: pAssword1!_
+      example:
+        firstName: Ali
+        lastName: Bouali
+        email: ali@mail.com
+        phoneNumber: '+4912389765634'
+        password: pAssword1!_
+        confirmPassword: pAssword1!_
+    AdminRegistrationRequest:
+      required:
+      - registrationRequest
+      - role
+      type: object
+      properties:
+        registrationRequest:
+          $ref: '#/components/schemas/RegistrationRequest'
+        role:
+          type: string
+          example: ROLE_ADMIN
+          enum:
+          - ROLE_USER
+          - ROLE_ADMIN
+          - ROLE_SUPER_ADMIN
+      example:
+        registrationRequest:
+          firstName: Ali
+          lastName: Bouali
+          email: admin@mail.com
+          phoneNumber: '+4912389765634'
+          password: pAssword1!_
+          confirmPassword: pAssword1!_
+        role: ROLE_ADMIN
+    RefreshRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+      example:
+        refreshToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+    AuthenticationResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+        token_type:
+          type: string
+    AuthenticationRequest:
+      required:
+      - email
+      - password
+      type: object
+      properties:
+        email:
+          type: string
+          example: ali@mail.com
+          format: email
+        password:
+          type: string
+          example: pAssword1!_
+      example:
+        email: ali@mail.com
+        password: pAssword1!_
+    ProfileUpdateRequest:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+      example:
+        firstName: Ali
+        lastName: Bouali
+        dateOfBirth: '1995-05-20'
+    UpdateTheaterRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        location:
+          type: string
+        totalRows:
+          type: integer
+          format: int32
+          minimum: 0
+          exclusiveMinimum: true
+        totalColumns:
+          type: integer
+          format: int32
+          minimum: 0
+          exclusiveMinimum: true
+        isActive:
+          type: boolean
+      example:
+        name: CGM Grand Indonesia
+        location: Jakarta Pusat
+        totalRows: 10
+        totalColumns: 12
+        isActive: true
+    UpdateSeatRequest:
+      type: object
+      properties:
+        rowLabel:
+          type: string
+        columnNumber:
+          type: integer
+          format: int32
+          minimum: 0
+          exclusiveMinimum: true
+        seatType:
+          type: string
+          enum:
+          - REGULAR
+          - VIP
+        priceModifier:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+      example:
+        rowLabel: A
+        columnNumber: 5
+        seatType: VIP
+        priceModifier: 25000
+    UpdateShowtimeRequest:
+      type: object
+      properties:
+        movieId:
+          type: integer
+          format: int64
+        theaterId:
+          type: integer
+          format: int64
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        basePrice:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+        status:
+          type: string
+          enum:
+          - SCHEDULED
+          - CANCELLED
+          - COMPLETED
+      example:
+        movieId: 1
+        theaterId: 1
+        startTime: '2026-09-01T13:00:00'
+        endTime: '2026-09-01T15:00:00'
+        basePrice: 50000
+        status: SCHEDULED
+    UpdateMovieRequest:
+      type: object
+      properties:
+        title:
+          maxLength: 255
+          minLength: 0
+          type: string
+        description:
+          type: string
+        durationMinutes:
+          type: integer
+          format: int32
+          minimum: 0
+          exclusiveMinimum: true
+        genres:
+          type: array
+          items:
+            type: string
+            enum:
+            - ACTION
+            - THRILLER
+            - HORROR
+            - COMEDY
+            - SUSPENSE
+            - DRAMA
+            - ROMANCE
+            - SCIENCE_FICTION
+        language:
+          type: string
+        posterUrl:
+          type: string
+        rating:
+          maximum: 10.0
+          exclusiveMaximum: false
+          minimum: 0.0
+          exclusiveMinimum: false
+          type: number
+        isActive:
+          type: boolean
+      example:
+        title: Inception
+        description: A thief who steals corporate secrets through dream-sharing
+          technology.
+        durationMinutes: 148
+        genres:
+        - SCIENCE_FICTION
+        - THRILLER
+        language: English
+        posterUrl: https://example.com/posters/inception.jpg
+        rating: 8.8
+        isActive: true
+    WebResponseListTheaterResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TheaterResponse'
+        paging:
+          $ref: '#/components/schemas/PagingResponse'
+    WebResponseListSeatResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeatResponse'
+        paging:
+          $ref: '#/components/schemas/PagingResponse'
+    Pageable:
+      type: object
+      properties:
+        page:
+          minimum: 0
+          type: integer
+          format: int32
+        size:
+          minimum: 1
+          type: integer
+          format: int32
+        sort:
+          type: array
+          items:
+            type: string
+    WebResponseListShowtimeResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShowtimeResponse'
+        paging:
+          $ref: '#/components/schemas/PagingResponse'
+    UpcomingShowResponse:
+      type: object
+      description: Response for `GET /api/v1/showtimes/upcoming`, shown to regular
+        authenticated users. Deliberately omits `occupancyRate`, since that metric
+        is reserved for the admin-only `DashboardSummaryResponse` /
+        `TheaterOccupancyResponse` views.
+      properties:
+        showtimeId:
+          type: integer
+          format: int64
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        movieTitle:
+          type: string
+        theaterName:
+          type: string
+        totalSeats:
+          type: integer
+          format: int64
+        seatsSold:
+          type: integer
+          format: int64
+    WebResponseListUpcomingShowResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpcomingShowResponse'
+        paging:
+          $ref: '#/components/schemas/PagingResponse'
+    WebResponseListReservationResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReservationResponse'
+        paging:
+          $ref: '#/components/schemas/PagingResponse'
+    WebResponseListMovieResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/MovieResponse'
+        paging:
+          $ref: '#/components/schemas/PagingResponse'
+    DailyRevenueResponse:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        revenue:
+          type: number
+    DashboardSummaryResponse:
+      type: object
+      properties:
+        totalRevenue:
+          type: number
+        totalTransactions:
+          type: integer
+          format: int64
+        reservationsByStatus:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+        topMovies:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopMovieResponse'
+        occupancyByTheater:
+          type: array
+          items:
+            $ref: '#/components/schemas/TheaterOccupancyResponse'
+        revenueGraph:
+          type: array
+          items:
+            $ref: '#/components/schemas/DailyRevenueResponse'
+    TheaterOccupancyResponse:
+      type: object
+      properties:
+        theaterId:
+          type: integer
+          format: int64
+        theaterName:
+          type: string
+        totalSeatsAvailable:
+          type: integer
+          format: int64
+        totalSeatsSold:
+          type: integer
+          format: int64
+        occupancyRate:
+          type: number
+          format: double
+    TopMovieResponse:
+      type: object
+      properties:
+        movieId:
+          type: integer
+          format: int64
+        title:
+          type: string
+        totalSeatsSold:
+          type: integer
+          format: int64
+    WebResponseDashboardSummaryResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/DashboardSummaryResponse'
+        paging:
+          $ref: '#/components/schemas/PagingResponse'
+    WebResponseString:
+      type: object
+      properties:
+        data:
+          type: string
+        paging:
+          $ref: '#/components/schemas/PagingResponse'
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+        timestamp:
+          type: string
+          format: date-time
+      example:
+        code: RESOURCE_NOT_FOUND
+        message: The requested resource could not be found
+        status: 404
+        timestamp: '2026-08-25T10:15:30'
+    ValidationErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          example: VALIDATION_ERROR
+        status:
+          type: integer
+          format: int32
+          example: 400
+        timestamp:
+          type: string
+          format: date-time
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          example:
+            email:
+            - must not be blank
+            password:
+            - size must be between 8 and 72
+  examples:
+    ForbiddenExample:
+      summary: Access denied
+      value:
+        code: FORBIDDEN
+        message: Access Denied
+        status: 403
+        timestamp: '2026-08-25T17:52:25.0244281'
+    InvalidRequestBodyExample:
+      summary: Invalid request body
+      value:
+        code: INVALID_REQUEST_BODY
+        message: Request body is invalid or incomplete
+        status: 400
+        timestamp: '2026-08-25T17:55:31.4177904'
+    UnauthorizedExample:
+      summary: Authentication is required
+      value:
+        code: UNAUTHORIZED
+        message: Authentication is required
+        status: 401
+        timestamp: '2026-08-25T10:15:30'
+  securitySchemes:
+    bearerAuth:
+      type: http
+      description: 'JWT bearer token obtained from `/api/v1/auth/login` or `/api/v1/auth/register`.
+        Send as `Authorization: Bearer <access_token>`.'
+      in: header
+      scheme: bearer
+      bearerFormat: JWT
